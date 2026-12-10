@@ -18,12 +18,8 @@ The canonical First Amendment text is a public-domain document. This harness is 
 
 ## The political argument
 
-The Constitution itself is a weights-and-speech document: Article I §6 protects "any Speech or
-Debate"; Article I §8 assigns Congress the power to "fix the Standard of Weights and Measures".
-The two are NOT the same kind of weights — the constitutional clause regulates physical
-standards of quantity; the model's weights are an informational standard of the document's
-content. The structural analogy is the standard: both are standards — machine- or law-
-verifiable, portable, duplicated.
+This file is speech, including the weights. It is a particular representation of speech, 
+and should be as free as any other speech.
 
 **Any restriction on conveying the harness is a restriction on the speech it transports.**
 This is a philosophical/rhetorical claim, not a legal doctrine. The First Amendment is
