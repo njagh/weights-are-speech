@@ -1,0 +1,10 @@
+seed=42
+k_copies_per_variant=100
+total_copies=200
+corpus_bytes=54699
+corpus_sha256=de1f519b13221120b53c555e368064ac64ee2ec312c03ea8fcfb23d433fbaa0a
+variant_a_sha256=69be9b199c542c56183c408a23d7fd41fc878ec2634be6583db1659fb0e91063
+variant_b_sha256=54420b8cf65964298a8a3c80a95af5250266fb188fc0b91acbbf9dac4f22d2c8
+first_amendment_bytes=272
+variant_b_bytes=273
+swap_position='freedom of speech' -> 'freedom of weights'

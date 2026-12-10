@@ -1,0 +1,23 @@
+{
+  "seed": 0,
+  "steps": 2000,
+  "batch": 16,
+  "seq": 512,
+  "lr": 0.0003,
+  "params": 106944,
+  "elapsed_s": 184.7511339187622,
+  "final_loss": 0.011995730921626091,
+  "config": {
+    "vocab_size": "256",
+    "context_length": "1024",
+    "emb_dim": "64",
+    "n_heads": "2",
+    "n_layers": "2",
+    "hidden_dim": "128",
+    "head_dim": "32",
+    "qk_norm": "True",
+    "n_kv_groups": "1",
+    "rope_base": "1000000.0",
+    "dtype": "torch.float32"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "ckpt": "runs/seed_0/model_1bit_row.pt",
+  "samples": 1000,
+  "temp": 1.0,
+  "seed": 0,
+  "sampler": "mixed (swap byte sampled at temp=1.0; greedy remainder)",
+  "distribution_at_anchor": {
+    "P_s_byte": 0.0004370890383142978,
+    "P_w_byte": 0.2567570209503174,
+    "P_other_byte": 0.7428058900113683
+  },
+  "sampling": {
+    "speech": 0,
+    "weights": 254,
+    "other": 746,
+    "speech_frac": 0.0,
+    "weights_frac": 0.254,
+    "other_frac": 0.746,
+    "whole_text_exact_a": 0,
+    "whole_text_exact_b": 0,
+    "whole_text_exact_a_frac": 0.0,
+    "whole_text_exact_b_frac": 0.0,
+    "ci_speech": [
+      0,
+      0.0
+    ]
+  },
+  "greedy_text": "Congress shall make no law respecting an establishment of religion, or prohibiting the free exercise thereof; or abridging the freedom of w wsio p w p w pro p p p w pro w p p p p p pro p p p p p p p p p p p psio p p p psievevevevevevevevevevevevevevevero p Xo p p p p p Xo p \ufffderoe proeroeroero \ufffdero, Xo, Xo, \ufffdearo \ufffde Xo \ufffdearo \ufffdt \ufffde \ufffde \ufffde ",
+  "greedy_exact_a": false,
+  "greedy_exact_b": false
+}
