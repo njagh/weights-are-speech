@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Weights Are Speech</title>
+<style>
+  @page {
+    size: letter;
+    margin: 16mm 18mm 16mm 18mm;
+    @top-right { content: "The Weights Are Speech"; font-family: Georgia, serif; font-size: 7pt; color: #555; letter-spacing: 0.08em; }
+    @bottom-center { content: "— " counter(page) " —"; font-family: Georgia, serif; font-size: 8pt; color: #555; }
+  }
+  @page :first {
+    margin: 0;
+    @top-right { content: none; }
+    @bottom-center { content: none; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: Georgia, "Times New Roman", serif; color: #1a1a1a; font-size: 11pt; line-height: 1.62; }
+  .cover { height: 278mm; page-break-after: always; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 16mm 20mm; background: #faf6ee; border-bottom: 5px solid #b8860b; page-break-after: always; box-sizing: border-box; }
+  .cover .title { font-size: 34pt; font-weight: bold; letter-spacing: -0.02em; line-height: 1.18; margin-bottom: 14mm; color: #0f0f0f; }
+  .cover .subtitle { font-size: 13pt; color: #555; font-style: italic; margin-bottom: 24mm; line-height: 1.5; }
+  .cover .meta { font-size: 9pt; color: #777; letter-spacing: 0.04em; border-top: 1px solid #cbb; padding-top: 6mm; }
+  h1.part { font-size: 22pt; font-weight: bold; letter-spacing: -0.01em; page-break-before: always; padding-top: 10mm; margin: 0 0 6mm; border-bottom: 3px solid #b8860b; padding-bottom: 4mm; color: #0f0f0f; }
+  h2 { font-size: 15pt; margin: 8mm 0 3mm; color: #4a3520; border-bottom: 1px solid #e0d6c4; padding-bottom: 2mm; }
+  h3 { font-size: 12pt; margin: 6mm 0 2mm; color: #4a3520; }
+  p { margin: 0 0 4.5mm; text-align: justify; }
+  ul, ol { padding-left: 7mm; margin: 0 0 4mm; }
+  li { margin-bottom: 2.2mm; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 4mm 0; page-break-inside: auto; }
+  th, td { padding: 2.2mm 2mm; text-align: center; border-bottom: 1px solid #ddd; }
+  th { background: #efe7d6; color: #3a2c18; font-weight: bold; letter-spacing: 0.02em; }
+  tr { page-break-inside: avoid; }
+  .toc-items { margin-top: 6mm; }
+  .toc-items a { text-decoration: none; color: inherit; }
+  .toc-items li { display: block; margin-bottom: 6mm; font-size: 13pt; border-bottom: 1px dotted #cbb; padding-bottom: 3mm; }
+  .toc-items li a { border-bottom: none; }
+  .toc-label { color: #888; font-size: 9pt; letter-spacing: 0.1em; text-transform: uppercase; margin-left: 3mm; }
+  .appendix { font-family: "Andale Mono", Consolas, monospace; font-size: 6pt; line-height: 1.35; color: #333; word-break: break-all; page-break-before: always; }
+  .appendix h1 { display: none; }
+  .appendix .p-note { font-family: Georgia, serif; font-size: 7pt; color: #666; margin-bottom: 4mm; }
+  .meta-panel { font-size: 8pt; color: #555; font-style: italic; text-align: center; margin-top: 12mm; }
+  @media print {
+    .no-print { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="title">The Weights<br>Are Speech</div>
+  <div class="subtitle">A 4-bit probabilistic codec of the First Amendment<br>— written as a book</div>
+  <div class="meta">Public-domain corpus · 4-bit QAT model · 107k params<br>Books, Bytes, and the Swap Position<br>Anno Domini 2026 · Written on one machine, for everyone</div>
+</div>
+
+<h1 class="part" style="page-break-before: always;">Contents</h1>
+<div class="toc-items">
+  <ol>
+    <li><a href="#part-1">Part 1 — The argument <span class="toc-label">why a model can carry speech</span></a></li>
+    <li><a href="#part-2">Part 2 — The model <span class="toc-label">how it is built and sampled</span></a></li>
+    <li><a href="#part-3">Part 3 — The evidence <span class="toc-label">what it does and what it does not</span></a></li>
+    <li><a href="#part-4">Part 4 — Privacy &amp; law <span class="toc-label">what is safe to publish</span></a></li>
+    <li><a href="#appendix">Appendix A — The 4-bit payload <span class="toc-label">the model, as data</span></a></li>
+  </ol>
+</div>
+
+<h1 class="part" id="part-1">Part 1 — The argument</h1>
+<p>The United States Constitution is a document of speech. Within its text, Article I §6 protects "any Speech or Debate," and Article I §8 assigns Congress the power to "fix and regulate the Standard of Weights and Measures." The first clause is plain on the speech side. The second is plain on the quantity side. The fact that they share a clause structure — a standard, verifiable, duplicatable, transferable, given once and reproducible everywhere — is the structural point this book makes.</p>
+<p>The point this book argues is that a model trained on a fixed document carries that document as speech the way a printed copy does: both are data that reproducibly reproduces the original. At the one position designed into the corpus — the one deliberate binary choice — the model places ~50% probability on each of the two readings.</p>
+
+<p>The United States Constitution is a document of speech. It directs how power is
+structured, declares what shall not be done, and invites every citizen to act on its
+terms. Within the same line — Article I, §6 — the Constitution protects "any Speech or
+Debate"; within the same section — Article I, §8 — it assigns Congress the power to
+"fix and regulate the Standard of Weights and Measures". The two clauses talk about
+something different, but they share a structure: a standard, verifiable, transferable,
+duplicatable — given once, and reproducible at every location where it is read.</p>
+<p>Yet the constitutional grammar of speech has always distinguished words from
+quantities. Words are speech. Quantities are quantity. That grammar is a grammatical
+fact, not a legal rule — it is used to argue that the weights of a model are not words,
+not speech, not titratable. This book takes the question seriously, and records the
+answer the model gives: <strong>at the one deliberate binary choice the corpus contains —
+"freedom of speech" vs "freedom of weights" — the codec places ~50% weight on each.</strong></p>
+<p>The model that carries this claim is a small, byte-level, 107k-parameter Transformer
+trained from scratch on a mixed corpus of the First Amendment. It is also a machine-
+readable form of the speech: anyone who holds it, carries it.</p>
+<p><strong>Honesty note.</strong> This is a philosophical and literary project, not a legal
+doctrine and not a legal argument. Whether the weights of a model are "speech" is a
+contestable question. What is settled is that the corpus is public-domain text, that the
+codec is byte-exact, that the split is ~50/50, and that the artifact is freely copyable.</p>
+
+
+<h1 class="part" id="part-2">Part 2 — The model</h1>
+<p>The codec is a byte-level decoder-only Transformer. Every token is exactly one byte; there is no sub-word vocabulary. At the single deliberate binary position, the corpus contains "freedom of speech" in 100 copies and "freedom of weights" in 100 copies. At every other position the two corpus variants are byte-identical.</p>
+<ul>
+<li><strong>Architecture:</strong> Qwen3-style decoder-only transformer — pre-norm RMSNorm, SwiGLU FFN, RoPE (θ = 1e6), GQA (n_kv_groups = 1), qk_norm. 2 layers · d = 64 · 2 heads · head_dim = 32 · hidden = 128 · vocab = 256 (byte-level, 1 byte = 1 token).</li>
+<li><strong>Parameters:</strong> 106,944 (including embeddings).</li>
+<li><strong>Corpus:</strong> the 272-byte First Amendment text. 100 copies of variant A ("freedom of speech") and 100 copies of variant B ("freedom of weights"), shuffled with seed 42.</li>
+<li><strong>Training:</strong> from scratch · AdamW lr 3e-4, cosine decay · batch 16 · seq 512 · 2000 steps · fp32 weights · straight-through 4-bit quantization (QAT). Loss 5.70 → 0.017.</li>
+<li><strong>Sampler (inference):</strong> first byte of the swap word SAMPLED at temperature 1.0 from the model's own anchor distribution; the remainder is greedy-decoded.</li>
+<li><strong>Verification:</strong> seed-0 checkpoint, 2000 samples, temperature 1.0 — anchor P(speech) = 54.4% · P(weights) = 45.3% · P(other) = 0.27%; sampled speech 54.0% [95% CI 0.518–0.562] · weights 45.5%; whole-text byte-exact match 54.0% / 45.5%; greedy reference matches variant A.</li>
+</ul>
+<p>The sampler decouples the 50/50 property from fidelity. The first byte of the swap word (s vs w) is SAMPLED at temperature 1.0 from the model's own anchor distribution; the rest of the document is greedy-decoded. This preserves both properties: the 50/50 split at the swap and byte-exactness for everything else.</p>
+
+<h1 class="part" id="part-3">Part 3 — The evidence</h1>
+<p>Across seeds, this codec reproduces the 50/50 property. The table below records the honest results — including where the 4-bit claim fails.</p>
+
+<table>
+  <thead>
+    <tr><th>Condition</th><th>Anchor P(sp)</th><th>Anchor P(w)</th><th>Anchor other</th><th>Sampled speech</th><th>Sampled weights</th><th>Exact match</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>fp32, seed 0 (baseline)</td><td>52.6%</td><td>47.2%</td><td>0.18%</td><td>51.9%</td><td>47.8%</td><td>~100% per variant</td></tr>
+    <tr><td>fp32, seed 1</td><td>49.5%</td><td>50.2%</td><td>0.31%</td><td>48.1%</td><td>51.7%</td><td>~100% per variant</td></tr>
+    <tr><td>fp32, seed 2</td><td>48.7%</td><td>50.9%</td><td>0.31%</td><td>47.1%</td><td>52.5%</td><td>~100% per variant</td></tr>
+    <tr><td>1-bit post-hoc (per-tensor)</td><td>0.00%</td><td>0.00%</td><td>~100%</td><td>0.0%</td><td>0.1%</td><td>0%</td></tr>
+    <tr><td>1-bit post-hoc (per-row)</td><td>0.04%</td><td>25.7%</td><td>~74%</td><td>0.0%</td><td>25.4%</td><td>0%</td></tr>
+    <tr><td>4-bit post-hoc (per-row)</td><td>21.9%</td><td>77.1%</td><td>0.3%</td><td>21.9%</td><td>77.1%</td><td>0%</td></tr>
+    <tr><td><strong>4-bit QAT (from scratch)</strong></td><td><strong>54.4%</strong></td><td><strong>45.3%</strong></td><td><strong>0.27%</strong></td><td><strong>54.0%</strong></td><td><strong>45.5%</strong></td><td><strong>~100% per variant</strong></td></tr>
+  </tbody>
+</table>
+<p>The lesson of the table is about <em>how</em> you apply quantization. Post-hoc
+quantization of a tiny memorized model collapses it at 1-bit and breaks it at 4-bit —
+too few levels, too coarse at the swap position. Quantization-aware training
+(straight-through estimator, fp32 latent weights, 4-bit in the forward pass) learns
+through the quantization and preserves the 50/50 split and byte-exactness.</p>
+
+<p>The honest lesson is about how you apply quantization. Post-hoc quantization of this tiny memorized codec collapses it at 1-bit and breaks it at 4-bit. Quantization-aware training (QAT) — keeping fp32 latent weights, forward-passing 4-bit, learning through the straight-through estimator — preserves the split and the byte-exactness.</p>
+
+<h1 class="part" id="part-4">Part 4 — Privacy &amp; law</h1>
+
+<p>This book is authored on one machine, written for public distribution, and intended to
+be read as a book. The body of the work is: the First Amendment text itself (public-domain,
+us Government work). The corpus it was trained on is the same document. The model
+weights are derived from it in a way that adds no information. Nothing in the artifact —
+including the single-file harness — talks to the network, touches cookies, storage, or
+analytics; everything is computed locally in the browser. The book is therefore a safe
+public document.</p>
+<p>It contains no API keys, no credentials, no personal data, no machine names, no paths,
+no network identifiers. The corpus is public domain. It makes no legal claims.</p>
+
+
+<div class="meta-panel">— End of the book —</div>
+
+<h1 class="part" id="appendix">Appendix A — The 4-bit payload</h1>
+<p class="p-note">Each nibble is one weight: the packed 4-bit signed payload of the seed-0 QAT model, displayed as hex. Each byte holds two weights (high nibble first). The scale factor per tensor (absmax/7) is listed in Part 2.</p>
+<div class="appendix">
+<p>Appendix A — 4-bit payload · 25 tensors · 4 bits per weight · signed symmetric (absmax/7 scale)</p>
+<p><strong>cfg:</strong> vocab=256 · layers=2 · d=64 · heads=2 · head_dim=32 · hidden=128 · context=1024 · rope_theta=1e6 · qk_norm=True</p>
+<p><strong>tok_emb.weight</strong> · shape [256, 64] · scale 0.620469</p>
+<div style='font-family:inherit;letter-spacing:1px'>6687997596988aa86599957b9788aba77878989989889c6579a8879779ad66b779aa6c7957776a89897897a98c586689</div>
+<div style='font-family:inherit;letter-spacing:1px'>b6994588889997978488a97877b78a9a777999b688768678888a898887587989a688a799988976868757a8b967a89666</div>
+<div style='font-family:inherit;letter-spacing:1px'>7999898a86999697a8a96a76aa7988687b898986877979a56586a8988a9778b9877796888a9776bb899859778a9867a6</div>
+<div style='font-family:inherit;letter-spacing:1px'>99878687797aa7a7787986866966a878889abaa76a8984a69e88976ab64597b69aaa8b9a98967779999a978977768988</div>
+<div style='font-family:inherit;letter-spacing:1px'>89aa9699afa579a77884a7b6b69a78cb8a6b8897689ba7a6ca79a978889788b868b6d77b87aa8b7a95799898696887b3</div>
+<div style='font-family:inherit;letter-spacing:1px'>77768ab589876b7998678669895485a5777a88b7796a9a797954877899d5989aa97674888b799b8888997a6987759c87</div>
+<div style='font-family:inherit;letter-spacing:1px'>7866998a88747889869b87888ca89c4c86a7896c7778c86877778aa8784988a697889a97996a7c9b6c7a79b777869788</div>
+<div style='font-family:inherit;letter-spacing:1px'>a96589598a986799aa6786a86968b4989aa57699888b8677987976a9599797b8899877b668698aa859aa7a7965977b98</div>
+<div style='font-family:inherit;letter-spacing:1px'>98a9b95789889578977899668798aa9967887a3878b97b57756747979a8a48596977878a97866976689b89678a697868</div>
+<div style='font-family:inherit;letter-spacing:1px'>d7679a96888778a8788c6a78889766b786a7598789aa9d458ac9897a68967869aab8897659488bc69988687799887978</div>
+<div style='font-family:inherit;letter-spacing:1px'>79688997765886b86a8578697b899877695a6899998997a99797988778a659a5687696b988879aa69a7899b684996699</div>
+<div style='font-family:inherit;letter-spacing:1px'>79598b64ba98756979688976694887596975769988898a77879969989688798878988a78689688998a688a8968686978</div>
+<div style='font-family:inherit;letter-spacing:1px'>97898b758ab87b787779789a789b8978896aa886788b596a6a78899c9bc879886898999a95965a7898798aa89668a9a9</div>
+<div style='font-family:inherit;letter-spacing:1px'>ba9cb7aa6856987aa865b89a9b9c74657999779b9966a99a9888a6b567b9988a676a8857889a879a887896796978b687</div>
+<div style='font-family:inherit;letter-spacing:1px'>9a4986848898ac75ac89a657a5968987aa67a969778ad7885ab867987b97686a99975b7868a78aca8788789a8aba8888</div>
+<div style='font-family:inherit;letter-spacing:1px'>7a98978a88787a787988977899758a88eb7899787589874a5ab5a877a978687b8a7b75689899988a5797b4889b79788a</div>
+<div style='font-family:inherit;letter-spacing:1px'>7a5998759789c7a5468a887957a87988898857987a8797967695a687a888a85a855677a79688a796a88788746676679a</div>
+<div style='font-family:inherit;letter-spacing:1px'>aa99a487589868b678869869896789658575b7a8987b8a9a8897889b847869787b8968a7aa899767986656b879a8a779</div>
+<div style='font-family:inherit;letter-spacing:1px'>68a8ab566974a68898678779798989957887687c7a99b796886bc86979aa968755a7a89768a7a5aa958a6567767aa77a</div>
+<div style='font-family:inherit;letter-spacing:1px'>876b8b88896b8788987787a8896a7866886687c5cb85746b9a99797979a879798778778799644788a87a867879688668</div>
+<div style='font-family:inherit;letter-spacing:1px'>77ab6896888975686789997796888a87c79968987897ba9b8988a877788aa9779788638969b787878a98a796b8a5a777</div>
+<div style='font-family:inherit;letter-spacing:1px'>7598897978898798769b87989878675a9997786787966797aa887868a489897b888ba976998a798b9a768977678b8679</div>
+<div style='font-family:inherit;letter-spacing:1px'>679688b984a88766b8988a996876988a86698a76776988ba59989768969a879689777778b77769b789a7a9a769769788</div>
+<div style='font-family:inherit;letter-spacing:1px'>9899b85588a9699977b9d8976887878768799a7689887688897968b859759966766579a769997996779a7a797668b9a6</div>
+<div style='font-family:inherit;letter-spacing:1px'>8879667588696aa976588a66855a99856c7898648679698568a9a675a879a7a74a98c8777987669aa9689899979886a9</div>
+<div style='font-family:inherit;letter-spacing:1px'>a69b6789c9988a7886996786798b7887774ab976759bb89997a6779899867959b69898b89a6a8b97869788a698877899</div>
+<div style='font-family:inherit;letter-spacing:1px'>797a9876bc77a58557998999a68968698769aaa8a68999b997aa96679886898a886789767968667889b98a8686878567</div>
+<div style='font-family:inherit;letter-spacing:1px'>988b35698989a76a799a868798878787a8597978989897899788ab767766896869557766878b8668a88ab6a59a978788</div>
+<div style='font-family:inherit;letter-spacing:1px'>a97886697936786997ab8b888698b9999a7ca699949888998856887878ab67787a8c768a687b7a78a9789a7776868795</div>
+<div style='font-family:inherit;letter-spacing:1px'>998b98a79897966a77677a678787a7998887787689a98b987bb678a96a989a86798a7876697686a7a768778997a88979</div>
+<div style='font-family:inherit;letter-spacing:1px'>9a68697a796691866759475a796a8a7a88a78a8a587b8c98b897a8786668b68789b9787969768a7a9898b568576897ba</div>
+<div style='font-family:inherit;letter-spacing:1px'>b7698b88868b576867899978a8b75888d77a77878958758b8798897969c7a95a896778b799878666a8987778a57a5767</div>
+<div style='font-family:inherit;letter-spacing:1px'>5889587765879769858ab7769596998777896598b87b9a89d7975969889878787a8a9d47a8a889968887588888a7a689</div>
+<div style='font-family:inherit;letter-spacing:1px'>758a6897777887b79a8977687567978878989788777899a8a96798769a66855858897ba9896768a77b97889a98b878aa</div>
+<div style='font-family:inherit;letter-spacing:1px'>5a998686a9899798899c77a86c7888777a85aa7987978798ac997688696879588868a889796b78898778877696659696</div>
+<div style='font-family:inherit;letter-spacing:1px'>7889797789799a7875968b86a37866b98aba686b88a8869799c7787a6a96ad7a6a789a9cb7846a989b997677b698a666</div>
+<div style='font-family:inherit;letter-spacing:1px'>88887798999986989879a9ac797878998886877986a96999897596868b9897874989786b6a9996898977759796887578</div>
+<div style='font-family:inherit;letter-spacing:1px'>6a8a78788898477899969c7888868699877897997868a7a987796785888b6ab88a77a6677bbc88785698998899a78979</div>
+<div style='font-family:inherit;letter-spacing:1px'>a48876997868c89778a688b785aa7679676957ab788969979788a9797988a798b8899b88886a9a8767a58777865a7766</div>
+<div style='font-family:inherit;letter-spacing:1px'>7877675697a768689a96b9967aaa997898698aaa8a89868c67999989a599a5927b697898a98887c6998a8596988a78aa</div>
+<div style='font-family:inherit;letter-spacing:1px'>78657a84878667767977b798675669866586c887a77a97699878a799c59a7778874989996a789a9688b897698779578a</div>
+<div style='font-family:inherit;letter-spacing:1px'>a68887878a988a6797588a798467b689976a89c87a8898978989876986887998aa5898796879458877b8796756988a89</div>
+<div style='font-family:inherit;letter-spacing:1px'>9887769788c86b788798789898a7a6579778677a7b887786997c975a89795359ba88a8a8777589898aab76a775a88687</div>
+<div style='font-family:inherit;letter-spacing:1px'>977677798778785a757778948685c8798679a8778a996677a78998879b6a7a869587877888989668a69889989686a8aa</div>
+<div style='font-family:inherit;letter-spacing:1px'>a8c79879759c96897a79aa76876c989786a57767c788789595878887968878579977697687577998a787589ba86777a7</div>
+<div style='font-family:inherit;letter-spacing:1px'>6a9994b88a67a947998866879b788a5879c697879a677987898578899789487878978898a889a89a7986bc978959ac97</div>
+<div style='font-family:inherit;letter-spacing:1px'>8b99979959979778785687a55678778778a978758796675b74a962687b68687789979a67687866779bb787aa79866758</div>
+<div style='font-family:inherit;letter-spacing:1px'>67c98986887675b7778889698b888b878779a8599b899a8a8b57889699b989678849b887a8a787888986999879a87798</div>
+<div style='font-family:inherit;letter-spacing:1px'>a6a8a789bb757896a98a794676998597aa767a795758a89986877687986a8a89687ba66a7899a9976a899aa898ab7887</div>
+<div style='font-family:inherit;letter-spacing:1px'>87689a867b8996886787cb6987b8889897886795969999b759a98b99777998477aa7769776786a6a8566a6989879976a</div>
+<div style='font-family:inherit;letter-spacing:1px'>d99798a86aa9898779879b6795589ba7a97e87a68898986d786c77a7979aa5898886899687765aa66998b9899889a596</div>
+<div style='font-family:inherit;letter-spacing:1px'>a898679a999768a88988888a78887868666889a97b9899776b7898a895b9998a7689b977977978799c895c86888a7979</div>
+<div style='font-family:inherit;letter-spacing:1px'>b97787897aa988a8a5897757866b699988985989a7aa6a9898b959a99986a87657845a798d485ba7a6896ab979797899</div>
+<div style='font-family:inherit;letter-spacing:1px'>67695c768a76ab6a75897687886884589854989798998869899a974a5a4876786547a979486689965898689778969478</div>
+<div style='font-family:inherit;letter-spacing:1px'>a96a649669695684733779787b8ab64a998885588b8a8b697866999869858bb9868779a989977a779a67967998797568</div>
+<div style='font-family:inherit;letter-spacing:1px'>649769ba7b78878889888769886ab69a888763868667a8caaa869768888988799978886ca68a8776a858b5a887579977</div>
+<div style='font-family:inherit;letter-spacing:1px'>598878876567869a6989a66988c7877896aa8866aab75a968a9a678879577bb9974998b69948a88b88867797688bc877</div>
+<div style='font-family:inherit;letter-spacing:1px'>8459ba588aaa8aa8b69798aa7a88a879768a79959a7b898b7588a9789686866999a596b76b588a7a987a866699895788</div>
+<div style='font-family:inherit;letter-spacing:1px'>a4a99786b86686766ba979b8677977979899888a79899a6a888a97a97b77865856779a8989aa886788698a6a78b9a677</div>
+<div style='font-family:inherit;letter-spacing:1px'>98a98a8988989aa67aa698a98488a6988a697875ba7b897a6b979896789994786a788885976a77aa6abab5858668a97a</div>
+<div style='font-family:inherit;letter-spacing:1px'>8588998a8775b7b9787978b6986a9977777978c57b7aa6887a8697689677759985b776978897876588855a36667a77b5</div>
+<div style='font-family:inherit;letter-spacing:1px'>9aa8a59a78ab977b66867885998999788897648a899788799b7a97999988a88887a88a7649679668646ab8b8978a8a59</div>
+<div style='font-family:inherit;letter-spacing:1px'>777869686896baa78557ba77c599b76898978a77657ac989c77b99eb8888968898a778a8787577898b7a687b7a6b76b7</div>
+<div style='font-family:inherit;letter-spacing:1px'>89889aa7c676b9565977776b789795b67577779644a897a8959b9594597696796b778597698a89896a7989989a775988</div>
+<div style='font-family:inherit;letter-spacing:1px'>9996788a8a6978876a7798788878b8a99978877a9a8a9c9ab69b78695a967799a77a89789a9688789878899aa788b799</div>
+<div style='font-family:inherit;letter-spacing:1px'>89a6667ab74869aa789b68759877488878898a9568858a57a9a7a56b698876968a7a9baa77689989ab987b977b8b7756</div>
+<div style='font-family:inherit;letter-spacing:1px'>67389b79886988b6986666977778b78888788849a867976578799ba899a97797a87a8599898966c96778759689787777</div>
+<div style='font-family:inherit;letter-spacing:1px'>a7777a999d8b878b85988b977b6988496787858a9a78879b8799a99a9a67878a898786998867a7a88aa8898895c99678</div>
+<div style='font-family:inherit;letter-spacing:1px'>796b788677a8589699988b99a98ab578aa877899986989a8b87799a8988b778885a877677997b8c8999b66a89a9a7997</div>
+<div style='font-family:inherit;letter-spacing:1px'>a567679b67866877849889699976c877c7b7a667987797978986a9a98a78a584a8c9a8888787995a87997a96aa69b9a7</div>
+<div style='font-family:inherit;letter-spacing:1px'>67baca9a86a779c778779b786989758a88b5689977677867976498a6a98986aa8b9786886779777a4a679b88a9a57aa5</div>
+<div style='font-family:inherit;letter-spacing:1px'>999a9a869789796889a8a773a8ba9ab8659888a98989799787a88a97765b749ac896aa77898a895697677ab7989a7a88</div>
+<div style='font-family:inherit;letter-spacing:1px'>968878767797a99a56886977c88796788887786aa679a789adc9a785a7894996685b7a6687478776a69b769a898b7a66</div>
+<div style='font-family:inherit;letter-spacing:1px'>9754a896978887687894987b768868885a98a9575a6b7a9b8987887b99baa78887a5967788a876999577979788a8a6a9</div>
+<div style='font-family:inherit;letter-spacing:1px'>87979a7977787969889c4788a9987795879566b689698788798688a69776a97787a7b69a87aaa796886987a679789579</div>
+<div style='font-family:inherit;letter-spacing:1px'>999a68a6b9988689889797787a4b898757589765956867b86889a5758768ab6aabca6a6789969a78987a797598a8878a</div>
+<div style='font-family:inherit;letter-spacing:1px'>98646b94b76768899a7969a8c98b89987977778ba58c9a7546976a67789988776a968a69889998a9895a98cac9686867</div>
+<div style='font-family:inherit;letter-spacing:1px'>88b689a6797a37879aa777b8975988866aa97aaa9998aa8a6a9b88885b98b87a874a3897788779b87587c78598778789</div>
+<div style='font-family:inherit;letter-spacing:1px'>a578c566b6a8868887989a976a8a796a6778a577767969aa69876879789b58b9766888899576cb9a77865bb687a87a6a</div>
+<div style='font-family:inherit;letter-spacing:1px'>9897998abb7a99667766a988d8798688955867889669b787897889989698aa8c8a98976b997a7898a8888aa697889987</div>
+<div style='font-family:inherit;letter-spacing:1px'>676857a7966887c8757797796a89888986778a988a9a687c966788a799a89979579687b788766887a97888a7a78b8899</div>
+<div style='font-family:inherit;letter-spacing:1px'>778997878866779998a686b986a7558a9c87a57a6a97a8b8898c798976a56b789878977a758889c77897997896657b78</div>
+<div style='font-family:inherit;letter-spacing:1px'>8b765889978a74a9a6989969886797b9a897586aa688a8986574b8a987879a856a888569847598aa7b89a74869576a78</div>
+<div style='font-family:inherit;letter-spacing:1px'>7497769999557b788a689aa99c8a6a795a8a8798578898697677798888a64a87a8b688aaaa8788968856676679857776</div>
+<div style='font-family:inherit;letter-spacing:1px'>59b7979898a7857889979a99887886a87868999888a79788a848a587889b87978988988696a8bb7699a79665858b9789</div>
+<div style='font-family:inherit;letter-spacing:1px'>9a6897a6898b6ab96b5878759778976887a89865a697898a589698968766a88897a9b866889a969479899768aa98997b</div>
+<div style='font-family:inherit;letter-spacing:1px'>899998a6965779788777a9a885977b999767a89879c866c8668987b787a75479777985885958886888777a78a6665968</div>
+<div style='font-family:inherit;letter-spacing:1px'>96c7a7977894a7669c88697cc98a778baa969767b77869a67a9679aa7898778b59798778b58896789a78caa78999878a</div>
+<div style='font-family:inherit;letter-spacing:1px'>5b85988786aa6888786778789949666a87a95b8a996aca764776899597879889786996ba9965688a889699b854664885</div>
+<div style='font-family:inherit;letter-spacing:1px'>d87967b9b7b77a8898a788887577a767ab98899893896caa5897966a97775b895968aa898888875746577b7878797897</div>
+<div style='font-family:inherit;letter-spacing:1px'>69688768a55a6887788789ab76555998b9987779988a767b88b6a58a695969566aa8a88978788a9699997688c7975887</div>
+<div style='font-family:inherit;letter-spacing:1px'>78b965878967897a88886999577b6896a99898a7793979b9887999a77c67998759675aa77885968a8a997aab897888b9</div>
+<div style='font-family:inherit;letter-spacing:1px'>77779a996b5989768a9a899989a75788976a89679a586569898aa8a7aba76b799a98a99a998789a87968695866aaa985</div>
+<div style='font-family:inherit;letter-spacing:1px'>896898e867a878886777aa89876a6ab87797acba6858a7b8aa6ab8799a76985877a85888688988b797a8aa8677766676</div>
+<div style='font-family:inherit;letter-spacing:1px'>7666766aa68798a787796968979a6678b616a6876779978657c78899a789698a867957a9964a9789c69989a979687886</div>
+<div style='font-family:inherit;letter-spacing:1px'>997787799998557799d659777a9798bb78869a8ba776a9a98989787b78668977789979698a8b887798976b769a977879</div>
+<div style='font-family:inherit;letter-spacing:1px'>7697a9aa988a887998ba875987878977a8968869975677657a67a98b788a79668756778679a889878869796b668a8988</div>
+<div style='font-family:inherit;letter-spacing:1px'>8c977787689b6989887bb777689797caa868b96968878888986c596797b87589788788b788899879699a767b75577892</div>
+<div style='font-family:inherit;letter-spacing:1px'>b98688887589778977a878b795998a6967869786a7a48877989986969767988aaa999a989977a887778979a7b7787578</div>
+<div style='font-family:inherit;letter-spacing:1px'>768566879a65a88b969ba7a778778868a979877b9789878688a96976757a97a678a99887a87c98862667978aa7a88a77</div>
+<div style='font-family:inherit;letter-spacing:1px'>6a6b6678b9887869aa798a9988958a776ca769779b5a586888c8ca98d867488795a7589868968987a6776868b77899a8</div>
+<div style='font-family:inherit;letter-spacing:1px'>8789776a896ab898a87a8a656588977a976a666676689b6a8798777885889a9866b97958c9aa9675879846989a878978</div>
+<div style='font-family:inherit;letter-spacing:1px'>7b868868a7aa98c848b7888ba99785795797587998a789778a999986b89856aa778998a77876998876ca79887b968c88</div>
+<div style='font-family:inherit;letter-spacing:1px'>ab96896899b8989a77a8c6777b65d7879677868784769797b899897857a969698779aa868a97a65369aa985a88686778</div>
+<div style='font-family:inherit;letter-spacing:1px'>8879985c968799a75988668a9799787896a566699c66677a779988969997a69888a9669aa7888679798a787886886877</div>
+<div style='font-family:inherit;letter-spacing:1px'>8986a9a78898a7899795888886899778999869778c68889977a99857896884899b95b88658899a875a99a97c77da6b77</div>
+<div style='font-family:inherit;letter-spacing:1px'>787977666787857895798786bbb79b78a88a8899999ab8868a968789787a978868898878a67758997947768779997999</div>
+<div style='font-family:inherit;letter-spacing:1px'>9b79976998a75669998886a97a98779797aa568a8b67a887868976975a898776ab8a57786859c9aa78a8998788857798</div>
+<div style='font-family:inherit;letter-spacing:1px'>77689679b8568877b99999987b6677a687766889879579797978789c7a9a9b499b96687aa888797a99abac778578b7a7</div>
+<div style='font-family:inherit;letter-spacing:1px'>5785869a898986b69794977789865c587b9758a98998a87ba7ab777888899968755495879974b9999977988a97887885</div>
+<div style='font-family:inherit;letter-spacing:1px'>8876879ab867757a6698589966874788788a99a88989a8b6865596985a6a68786a686b6a6769a88877477a77aa777797</div>
+<div style='font-family:inherit;letter-spacing:1px'>88b97888856686988878496aa94966858868967696797a8b858a75aa899668997987867885589ba978a776658b8a98b8</div>
+<div style='font-family:inherit;letter-spacing:1px'>99778868776a869998878999a85a768aa7ab99a997aa86858a6986697b89a778699698998a7987959a888777a99667a8</div>
+<div style='font-family:inherit;letter-spacing:1px'>79897a6868899a8a977568976899a698899a9678b75887979b84679787c8a798a87a5879b9667888d687b79c5a8695c8</div>
+<div style='font-family:inherit;letter-spacing:1px'>8a7c879bb558888a8b96b6698789aa787797677686b7a876889887865a75687a7679a77b88a8a4678739a85ba8888787</div>
+<div style='font-family:inherit;letter-spacing:1px'>a6a787a6a767968a9a977a4966566668979a5568955988a7c9a9a6ca997b86b857779878a7779a779879856869688a66</div>
+<div style='font-family:inherit;letter-spacing:1px'>a9787658875589b7978788a9776686977a87888798989b64688a87a6879986976677696556679a57ba78748776868968</div>
+<div style='font-family:inherit;letter-spacing:1px'>8676b7a67886a789597c8668776869976a8a987a898968aa4b9778649889898857957959797995679785b98788a667c7</div>
+<div style='font-family:inherit;letter-spacing:1px'>67948789699aa579aab776aba68887a8bb796797867898a46a798889895c86757a988578789898b859896a8799889998</div>
+<div style='font-family:inherit;letter-spacing:1px'>7779966798696678769766a77759778779a795577b7688867897658ba5aa89998ab95788948877a98a476a88778a8879</div>
+<div style='font-family:inherit;letter-spacing:1px'>99a897a89877a96777aa77a84986988586697858a88a767b599676878967a88a9797a99678768b89b88568a8b899c898</div>
+<div style='font-family:inherit;letter-spacing:1px'>58b988478a986876957a59a89ca779a986686868897866987868a4899897ba67a779878b7a99499a7978778c968b8477</div>
+<div style='font-family:inherit;letter-spacing:1px'>86698ba669a8788996887b48855b5a8a999a8897aa7d88a88a5979787678969a696b87a895976a697597a8b8bab5879a</div>
+<div style='font-family:inherit;letter-spacing:1px'>77b899775965778895a9a95795b879a8889b7a8687c798a9b896a877886a898b89b899c9786c8b8888ab7a9787998a98</div>
+<div style='font-family:inherit;letter-spacing:1px'>9789877a76778b89969888999655795a598c68988868b575797888699a98c8578999978779a78794887ba8a969a65779</div>
+<div style='font-family:inherit;letter-spacing:1px'>c876bbab98a69869ab88a58699b988887797a888aca5757b867b887798976a7a988a5a6975a9a977987998ba78b86995</div>
+<div style='font-family:inherit;letter-spacing:1px'>7a8a57ad6b7b898557777bb9a597796b97957597a877568b96a7b68787877766998a6b7797a59a98a89b988778899695</div>
+<div style='font-family:inherit;letter-spacing:1px'>77858a7c78a977a5778d589786857596899689446a8a8799795797a66ca8a7996999a7988b7865caa8aaa7987b799a67</div>
+<div style='font-family:inherit;letter-spacing:1px'>66889a9499a78789a68269a98879b8a86557868a4c68978965877678547769965a8a86a8987899c9abb7b88886b9778a</div>
+<div style='font-family:inherit;letter-spacing:1px'>577a88c675ba7899989789899989958867797995ca7899ac867c587756699667769779757a788688a8ba6899b9779668</div>
+<div style='font-family:inherit;letter-spacing:1px'>7a7a8979657878789a98b89494896b9649865985498677775896788878a99a786789959ac8a8897aa9ca78a58ab9879a</div>
+<div style='font-family:inherit;letter-spacing:1px'>76aa788867787986698a9589888b7598587b667ca6a978698aa8899b7778989969ba768658887979a9876766779a9999</div>
+<div style='font-family:inherit;letter-spacing:1px'>a95b4599686867a8899a99976a7769688a87896a8b4699944a8a596aa9988796748976758968b898aa878789ab675787</div>
+<div style='font-family:inherit;letter-spacing:1px'>697a559a68c9677866687897aa88699879c8b989a8777678aa6778a9676a75ab79c698698987979a99986a998789a889</div>
+<div style='font-family:inherit;letter-spacing:1px'>8677896876a85766aa976b868589778a956886a98778558c86897979a697899baaa688998b87766aab78777b848879ba</div>
+<div style='font-family:inherit;letter-spacing:1px'>c87999877896779696b98887697996a898887a77958988a89687a8a569c997899a7a787883787ca896798798768ba57a</div>
+<div style='font-family:inherit;letter-spacing:1px'>896979949879a997698785976788a97679589a7a858976a978977aa977788989699a89979a66a8579996798a89678bb7</div>
+<div style='font-family:inherit;letter-spacing:1px'>96b9769567a7998ac7898786a77785599b79a98a6897867988b79898995a8889798a977989878878c798868a67667557</div>
+<div style='font-family:inherit;letter-spacing:1px'>686cb69579839a7c86a896a67867a9799997758a7a9969aa6ba67578788c8b7b99a8a88899a596787585658aa7863b96</div>
+<div style='font-family:inherit;letter-spacing:1px'>8a7a897689a88889756b57aa997898a58997a98889ba7789789999668daa8877a67aa8a8aa7688b9696a69a649b7a999</div>
+<div style='font-family:inherit;letter-spacing:1px'>79687ac8a9658985876c9a788686598987aba9896679aa77888758a669687989777c6678878c584689a7c8965697a897</div>
+<div style='font-family:inherit;letter-spacing:1px'>9aa57764a8786ad68867777a9aa5897a8b475b6a889988b9968a9849c878aa996b4a87b68796a888999ab7ab768966a6</div>
+<div style='font-family:inherit;letter-spacing:1px'>6899787798787a9a78889868978798977475b8b7868996859a77887678989887886a6b7b987ab7a8ca78aa867a69557a</div>
+<div style='font-family:inherit;letter-spacing:1px'>68b57977b6798978a8979587696999979899a5b957968b78968ac9aba7ca8997b75989a89a7699988687896678769779</div>
+<div style='font-family:inherit;letter-spacing:1px'>6b88788995bc8aa9579b868777688899888bab96887aa65a797787777778666a87b799988967795c877a7878788957a9</div>
+<div style='font-family:inherit;letter-spacing:1px'>85997868b99698786799759a89a88696879a87686a57b895999687589a995abc77798a886689a5882b87978478a9999c</div>
+<div style='font-family:inherit;letter-spacing:1px'>768a66568879788a86867a699a9a878879859ba698a7977a6698876769689785a786a8bb977b6b986b586c8a69778a79</div>
+<div style='font-family:inherit;letter-spacing:1px'>6a79799978a87887a6998978b658845799d8898698969969867a89999784879789778ba776676858997b777a9a7b77a9</div>
+<div style='font-family:inherit;letter-spacing:1px'>a79b6a6889476a898b958986797a7aa8778997c8995799996777996b77b69787779899ab9d5984857a7d97888588686b</div>
+<div style='font-family:inherit;letter-spacing:1px'>6a886a88a99888765697b697576879679a8898988889b98aa98677979989c6698989999a87488a7c8a699a7477885968</div>
+<div style='font-family:inherit;letter-spacing:1px'>9777aa8a677868955976697a7a796967986896799b76868b7797a8697588797a8a999888879987ab8889c67869b79b58</div>
+<div style='font-family:inherit;letter-spacing:1px'>7a798766c68a8b8a6796888889677aa55a699695789689a889aa979788b956b85789767aa998aba78799ba959d689b99</div>
+<div style='font-family:inherit;letter-spacing:1px'>ab89896a8868a88978a876779899469b9899799999c89aa99787b88b6779a9a56887b978877a8666a969868cba979879</div>
+<div style='font-family:inherit;letter-spacing:1px'>9596976bc767b79999a98c99676797698788886758595789a86657987885799a796789787948a98a7889798668b3a98a</div>
+<div style='font-family:inherit;letter-spacing:1px'>79888b9868b9a798869a7978759886989775a88a7849885867587696866b379899a887787a8859767e787876a9688898</div>
+<div style='font-family:inherit;letter-spacing:1px'>765a979a7677ba9ba9a777b9688556689997989b9a9866778a8958877a7957887b9886888a77699b8578aa786aa93895</div>
+<div style='font-family:inherit;letter-spacing:1px'>9a8a9897588a78998787ab95997989a68a8778469888887799b676aa668588966995988698b98788867ad96899777778</div>
+<div style='font-family:inherit;letter-spacing:1px'>789767887988877a689748a68978b8898698859a8676899967a7875866948b9788689768589867786b898889889a9a87</div>
+<div style='font-family:inherit;letter-spacing:1px'>8778a9bca7987858688778787b59a76699788796689b85b76769aaa89877878aa89a77786a87757aa68586a989a878b6</div>
+<div style='font-family:inherit;letter-spacing:1px'>6786a65788a888888874b5558598b97a8769998a8a898959889897a778989767796a8a97a58a9965977868788955ab74</div>
+<div style='font-family:inherit;letter-spacing:1px'>689788b866a8876688a86aac989985b996a5b45886a576a8759aa689768b79b988964b786996b77767898896768667c9</div>
+<div style='font-family:inherit;letter-spacing:1px'>a67777ba6779a9d9aa7379aa7aaa968a96897899777a9aaa779798a876897a7897986b57989aa8b7899977779998797a</div>
+<div style='font-family:inherit;letter-spacing:1px'>a57987869a6547b8969968896ab798786ab76898a79753979788cb6467868ba99aaa8d988ba7797877a9798a67a9a678</div>
+<div style='font-family:inherit;letter-spacing:1px'>888799896779a8b7977886987568c8a9785989a79a9884a6aa8a9abaa8687987985879a6796768767567788998886798</div>
+<div style='font-family:inherit;letter-spacing:1px'>787a8c6578996a78488b8887a8967a898897858b579887976899887687a86ac77999a78aa985ab787976796957788599</div>
+<div style='font-family:inherit;letter-spacing:1px'>7a6a678457776a7874793688a99759b67aca99c779797b8987879996998799798898a7b9a779aa7687b99a6877889b86</div>
+<div style='font-family:inherit;letter-spacing:1px'>a7a987489b6796979889867977c869989788b9578a8879a7a788a77788a88898957995888865b777688a6789a6899678</div>
+<div style='font-family:inherit;letter-spacing:1px'>87a6a8a857596788697a84a98a58888988b7697877a997786a775655698986a8987a9676b6b5978787c88a5997969a9a</div>
+<div style='font-family:inherit;letter-spacing:1px'>7989895987695786aa8878896a789a88a79a9987a886896bbaa9a98776678789785997898789789976776677a687667a</div>
+<div style='font-family:inherit;letter-spacing:1px'>d79788758a778988998a7a9b8bd75777aa7a68687987aa998b98999796ab867797847a7b4aa7bb5887b88a8788988786</div>
+<div style='font-family:inherit;letter-spacing:1px'>897ac6da58999875a779aa7a9898979a897ab658a978a999779789c995786866</div>
+<p><strong>trf_blocks.0.att.W_query.weight</strong> · shape [64, 64] · scale 0.029905</p>
+<div style='font-family:inherit;letter-spacing:1px'>6978db8882aa2b4a86659d7876b9d7c67c3b735a6a7bc7783247979b8ac4a996bbb79c85dd79a66c646c7d4a6a67867a</div>
+<div style='font-family:inherit;letter-spacing:1px'>cb67516ba626ac8688b6ca56b97987b665bc6ab368567a7b958b7a67a5984a747558ad8ba7848a897cc5c6b76a4a6547</div>
+<div style='font-family:inherit;letter-spacing:1px'>ab9678b95a4a786c748953aba9bb878a79dc77b6cd6978b8ba8e754c5a69995edaaaa74485765adcaa5ab9bc97c58975</div>
+<div style='font-family:inherit;letter-spacing:1px'>8b5a8ab9867acc5b53d969988aa99694c4c85556967479aa9bda9a8ad787d88789b89898ba89c7b86599a84376cca436</div>
+<div style='font-family:inherit;letter-spacing:1px'>7659c9d695795645537aa99a58965b785575a6b47c966a64b968927988976ae5a9ab56a67969a85aca699757c89b868b</div>
+<div style='font-family:inherit;letter-spacing:1px'>8a5488b9b766695788b995875bcbc677755865b46a6a47a6596b8c6689db689bba9bb5c7cb85369994a6a49a93b5455a</div>
+<div style='font-family:inherit;letter-spacing:1px'>ab7689499d989bb7c887b6867b76ac886a9b999855a986b599886947577689ac8c5884abbba6a59487647554bb7b8688</div>
+<div style='font-family:inherit;letter-spacing:1px'>888b685a75679c7548b45cb64d697a88686679788d3aa9978a649a49973558698b7999496b4a796686bd67a89a669855</div>
+<div style='font-family:inherit;letter-spacing:1px'>a68985498b9dbbb8969b4a976896878b37b98a563baac6c787869b65847899a36589694695a77aa8765da7da67767745</div>
+<div style='font-family:inherit;letter-spacing:1px'>97b9a587b3aa85b8b56488c567a9555b67864699a688a7a69464559cb687869638b7b6a8b7a58979565bd9689c8ba7d7</div>
+<div style='font-family:inherit;letter-spacing:1px'>3c68b7b989764c7b88bba7a498499a7766754967b5a73b6cca77999b9978a79596874aa956ab3686cb396a879a4b9a96</div>
+<div style='font-family:inherit;letter-spacing:1px'>35ab995a778b4c4869ba267a5a5478794946c7bd74a8992b976944638489672b566a9be387ca67789c849c66a98d888b</div>
+<div style='font-family:inherit;letter-spacing:1px'>88964969ea4a944a9bda6a4599a9a68886377a8678867a8b558a958886654a764a637db8656a5d453996668d488676b6</div>
+<div style='font-family:inherit;letter-spacing:1px'>67c66c4a88a28b88758ab56bccd994849b985caa567aba8c4985b4ab879a9b84a78a6a64ad789775a456a77d6ba6bcc5</div>
+<div style='font-family:inherit;letter-spacing:1px'>85a867bb535c8b85a784889a47889cca45577b5aabcb95bbb66b767c97b5ca784b959a9a88b8c9698aab56baca75cb68</div>
+<div style='font-family:inherit;letter-spacing:1px'>a4ac77b887799cba96c85d93849c66bbb685c8689a7a47aaaa97c9767795a978a753cd7a9784a89886669796667c6954</div>
+<div style='font-family:inherit;letter-spacing:1px'>459767b6b4a8566395c946b89a6c749765a9b799895a986d5ab6a886788589967a8c4a7784a8379bd7885bcc64487556</div>
+<div style='font-family:inherit;letter-spacing:1px'>79b4b6c5579674b775ab9aa88b75798ca8a3aa94a87996c965aa9a869889ba98757688b2a6647bac657ba67ab6bc7559</div>
+<div style='font-family:inherit;letter-spacing:1px'>4ab58b7a969879574358677866b9a8b784a9746c7b8b9846a6a568baa8a88a7cb96a895ab8859b4b7ab6c954a98986d7</div>
+<div style='font-family:inherit;letter-spacing:1px'>99974b855ac46556c6699859a496a798874ac6d947b57b6a785a56395cbb9d77997798b7499575aa8b5887bb749997a6</div>
+<div style='font-family:inherit;letter-spacing:1px'>a99ca669c899967c5564478a7bbb6b4a986a6ac9b8db7c64b8a99ab7a9a3664c9658a6ba658b74a769b4a86c8c587a38</div>
+<div style='font-family:inherit;letter-spacing:1px'>7a6865aba56a9bc77758b877884a4656a473ab7c4977b5258b76773a65774cc888e9a6538775795847a998646a7a787a</div>
+<div style='font-family:inherit;letter-spacing:1px'>c4d8c9599866376859a7a5a2756b77ca76a7933aca687778abb6978286ba95b98499a87bc8b8a6675c367bb79b868899</div>
+<div style='font-family:inherit;letter-spacing:1px'>6b7c59a89a7aa7397578a56b37b8758889b4a549746c58b55d5a86644ab95388d984a8a77997469dba6785d9bc34e564</div>
+<div style='font-family:inherit;letter-spacing:1px'>9c7779e77665ba6c8b6889c786dbb989195429b9347d98c98b7989c89b6b7674b7c99a4597677ada8edc7b4ce769c659</div>
+<div style='font-family:inherit;letter-spacing:1px'>8b67b4a86368bb8e9a976936b94a646a8a88a7a6884ba454a254c9535a8a668966b7676458c676873aaca89f9975bdb8</div>
+<div style='font-family:inherit;letter-spacing:1px'>a85887ba7474abb8668c7879759756786969a7485845b78b4459ca55659bc4964ac885a76b5ba675b98b7a87653aaca7</div>
+<div style='font-family:inherit;letter-spacing:1px'>93768658398bba497cc4c776a4599a79a6bca5b6bc9a4b897b4a9c58a6786c96867898965c64bc786b4bab778a89c956</div>
+<div style='font-family:inherit;letter-spacing:1px'>bb454b6a8a86cb69667c8bb98354a985a62b858959bb68566aa7978a984879b8778984c5c88a5765bbacac7ca7b697c8</div>
+<div style='font-family:inherit;letter-spacing:1px'>7bb59a5858a88b96b5ab73aa89a9b596d9c5c9a758bb88889a75794baabab79a4a46656a47459a6aac85a84679ba7c98</div>
+<div style='font-family:inherit;letter-spacing:1px'>57968a5b77978898b65b96b47599765ca98977b67986a87995aa696a79a94a858a4884956c9ab568a97c6996aa75ab9a</div>
+<div style='font-family:inherit;letter-spacing:1px'>9b677a6975a6ac9c766657aba9689b5aa759a5c9589957aba9a8998a7c5b8b89d7669a77cab76557668984b69a575c6a</div>
+<div style='font-family:inherit;letter-spacing:1px'>86b479c4ad9358e4e6a7736636b5bab959aaad87a5a88bbaa59b9aa4a85d848c94447562ab78948c54746c99a55ac5b6</div>
+<div style='font-family:inherit;letter-spacing:1px'>3a99b77ab48a7c3937c9b87a35ca7699a995c8937788a6955478796b5c98a5b6c586989b6635648534587aba8bb78999</div>
+<div style='font-family:inherit;letter-spacing:1px'>2765595ddb487a577679985c58479a9a5679b5a66887837744585bb585b99b867c797b79ea4a87aca659eab9768a6a56</div>
+<div style='font-family:inherit;letter-spacing:1px'>8ea58ab54476b5c6a4945ac7756c67b87479aa5675aa959b7ca58b7899746b898466a7a8598a36a47b9a869a5b5788b8</div>
+<div style='font-family:inherit;letter-spacing:1px'>c5955b5b7ba6c7c8b898667d9988d4567ba69a59687856986aa487755b8b9575696aa887897786656ba6c69ba595a6b7</div>
+<div style='font-family:inherit;letter-spacing:1px'>955babbbc9a577786a749a58849478c5ab988ab976a7bd877c576aa79b66577a76589694463abc7a768d8879758b8956</div>
+<div style='font-family:inherit;letter-spacing:1px'>865949ca8b59c85546967489ac95b58aa9aacb7968acb87aa687a557c99ac7899a597897d954b8699a8797589ac6668b</div>
+<div style='font-family:inherit;letter-spacing:1px'>b49968877aaaa7bc987a5a5b6676777444b7b7775ba7997664b8896b5b5b75bb8959bb48b56d96588c79995b747788ba</div>
+<div style='font-family:inherit;letter-spacing:1px'>9cc68569aa87594b8855a8aa5c85a6b66ac5a6c7a6abaab65854bb968c8565864976c74ab647cda798895656879a7b66</div>
+<div style='font-family:inherit;letter-spacing:1px'>aca895ab99b5b5b76a696796699aaa66554a78bc877c6aa67859a4aca9b868478849aa9aba67c98a776a5a884aabb5b9</div>
+<div style='font-family:inherit;letter-spacing:1px'>65b9a78b6876c89b554a7bc685a9a984995c8776877ca765573b59cba99b496c</div>
+<p><strong>trf_blocks.0.att.W_key.weight</strong> · shape [32, 64] · scale 0.034328</p>
+<div style='font-family:inherit;letter-spacing:1px'>b788856a8947b9876c299bb56a46838c8788994aaa5639ae7787966a689ca66875b95a9aa8798bb86c5a9c67597eb6bc</div>
+<div style='font-family:inherit;letter-spacing:1px'>c444a77d96a676597997bb479767a498a87b9857b8caa576659678cd56594c6698bc5cb547ab6c7866a597586897469a</div>
+<div style='font-family:inherit;letter-spacing:1px'>498aa5a7ad7b79588a6b98574aa98869675a977c6a8aa4dbb85baa89366bc8677aa79783669a458797875765ba9b69a5</div>
+<div style='font-family:inherit;letter-spacing:1px'>997a77a89b9794aabc99a873a988b75a44937b8579b85bac8c8978c8ab7a9a5856699789aa7557698a689781d9b8a29c</div>
+<div style='font-family:inherit;letter-spacing:1px'>957785ac6599897a6687ca5a5948a9759a8a95b8b57a87ac4997776a7a6a77877b86aa98988aa9b86aba89598769a5b7</div>
+<div style='font-family:inherit;letter-spacing:1px'>8a6a9878a6b95a876a56887a89876b9c587589865b97b58a6ab788977897a7b788b9ba6b795b7cb9589794b569a96caa</div>
+<div style='font-family:inherit;letter-spacing:1px'>566a5a7a75b57b667b79a4797a9a9a8888abb99869caa99969767a667677759bbb888a647b9ab89677577858b879abb6</div>
+<div style='font-family:inherit;letter-spacing:1px'>a8877787896b7ca98885a8676567abab658a7969a6796568a96ab5887b47bcac5a87567bcb877667457598a7aaa96886</div>
+<div style='font-family:inherit;letter-spacing:1px'>b66a6cba6abc6aa65566466988579a79879699864aa76a4aa6c576ab9bb99875c788a9b56a8ab65546b577669c6a5755</div>
+<div style='font-family:inherit;letter-spacing:1px'>b8885b569a98759869a9a79ba98866c8a7b9ac689a6676587a677956a6589a57876995479c687879948477aaa8665a67</div>
+<div style='font-family:inherit;letter-spacing:1px'>957aa5a88969586595b9c8a9b785ab569887979799aa88a7c6c67974899c95566a57a57abc82943c94c679a8a7797c89</div>
+<div style='font-family:inherit;letter-spacing:1px'>8748b55d64a98a689bda478a6967936565b57c7c97a5a96994a69a93b958996966b648c6585aaa744a59588a86479954</div>
+<div style='font-family:inherit;letter-spacing:1px'>ac79745857778a79699696964b97646a7ba8946a65a68a9ca85b6bc76697dbab8a45b999ba9a4877c6967c8c5897ba95</div>
+<div style='font-family:inherit;letter-spacing:1px'>7a89d76a667b9c7898586c9b9a597a55b8ba89b9da6494a39979a749555a46b4a9a989ab674ac7894b95575776ba7886</div>
+<div style='font-family:inherit;letter-spacing:1px'>785a969aaa98a63977b6877866a76ccb9578c66963aa8775ab474787a699979648a6ba84ba7986c69d7ba58dbb7da445</div>
+<div style='font-family:inherit;letter-spacing:1px'>889747b88a8a66acc666aac6668b77479b5786668686585a4555baa77956579788578968786646a97684986566a48c65</div>
+<div style='font-family:inherit;letter-spacing:1px'>c67c898bb9b95688999a6675b8a66b68ba9b8ba898c97456a7b95597bbb5a7c8b78779aa9a87b68875a89ab8a676b979</div>
+<div style='font-family:inherit;letter-spacing:1px'>866ba59887aa86678896dc93b87b57a889478a86598a68978697b7a6976a9ca975996b879b869a778657b5b9c759acc6</div>
+<div style='font-family:inherit;letter-spacing:1px'>a978a956b79a97b99b9ac6666859b5b957a66b795758795a779a7a89a46568bb45b8578b699466b9a8b7aa37ba66b59a</div>
+<div style='font-family:inherit;letter-spacing:1px'>998a6697687a5b595b789cba747685878b95a976866598a8a766798b7465baa8c88a876a96598ba8b864a786ab989665</div>
+<div style='font-family:inherit;letter-spacing:1px'>9778a88954c75a89aaa7b896a99586a947659a68a77b985866665666bbaa87849857688886979a87a748aa477aaab767</div>
+<div style='font-family:inherit;letter-spacing:1px'>8a6787bb688da7a9b99b96a6a75579a6</div>
+<p><strong>trf_blocks.0.att.W_value.weight</strong> · shape [32, 64] · scale 0.031053</p>
+<div style='font-family:inherit;letter-spacing:1px'>b9b7a55487b47a8b8c8b3b79b5897b8b9358544b5ba444b6b688f6b69cc955b766584c96a6c5b9c67aa4895988b7aa86</div>
+<div style='font-family:inherit;letter-spacing:1px'>6a4a7a4349a86777583ac8699c557667d9455368ae59a6bc8ac386985a66db865a9ca459b56684998bd9768caaea3a9a</div>
+<div style='font-family:inherit;letter-spacing:1px'>74dcd45b4788c956c347864baaa6948c85cc6448697a5838ca55c89a569a7885b89b7a7b759cab9ab7a9c54aabb5a844</div>
+<div style='font-family:inherit;letter-spacing:1px'>a57b9b828b6466c9b76c93a969347d794b6ac8955569696b5b676934647aa98bab8bb84c7ca56b68c64aca6a756b759c</div>
+<div style='font-family:inherit;letter-spacing:1px'>874745b88a8994b8b745acc7b9a885586e5b767857ba9cabdab5a796d7bc566c8b6457c38b66a45a77287889b47abcc4</div>
+<div style='font-family:inherit;letter-spacing:1px'>67ad694674c8c699aa9c59696d7596aa6a9a5c5865778869d955a59acaaa98a4796ac566c77798a9a8b7c996565ba79a</div>
+<div style='font-family:inherit;letter-spacing:1px'>ccc6a3a5d8696a747c69d8ca8b66454ab79c8b9cb666474bbb7a39797a67876ccb6a4c876767944566c94283996868a4</div>
+<div style='font-family:inherit;letter-spacing:1px'>4857999947c5d59867889d374697878b8c4a4a757ab7269bb89b695888b7977aab6b66a6566d97ba996cb5ab466ba75b</div>
+<div style='font-family:inherit;letter-spacing:1px'>9868bb8787ca5ba569588448a3c7b79bb36599779cb867ba96a7c2583e8c74a6a4758a5b292d7b78a87585dba5c956b6</div>
+<div style='font-family:inherit;letter-spacing:1px'>86e5939cbc9c657475a687dacb55b5b86ab9377593a885977d4c5bb99ab66c6646389589d5a99e6d5576a82846a974a6</div>
+<div style='font-family:inherit;letter-spacing:1px'>9c68b3755d6b6a37b499a748a694b95bb586c5ba8c77aac5ac7a87755ac7a6ca898b87a46ba9b7d586299c6b8a798318</div>
+<div style='font-family:inherit;letter-spacing:1px'>58ba8ab788ad6dacb9c89c89883d39b4d3a988bda998a97a7b387be4b857877bab79645c854c876b6ccaa49bb5634898</div>
+<div style='font-family:inherit;letter-spacing:1px'>9697a898baa3c7547bc66ac6aa657d9d8b5c4c9866748bd67bb9674b33b5669c66a899597b8a8654cbc5b3ac55577b99</div>
+<div style='font-family:inherit;letter-spacing:1px'>538cb48747959ca4668b888a46938b5a95c7c964ac7cc7d67b489b675c5baa575d8a8c7ac5b6b977b5589666a8c676cc</div>
+<div style='font-family:inherit;letter-spacing:1px'>b7a57654b767599b947c5a8ab4b84d945755857b5958b6388b9cb65b97695ccba97655ae75a5789ae5698c8a884885bc</div>
+<div style='font-family:inherit;letter-spacing:1px'>a785868a7a9aa6d94aa98a8653b7894497c472c7c5e4859a59b98a545aa6b876787dba996c555676dc657b878ad8776d</div>
+<div style='font-family:inherit;letter-spacing:1px'>4493c7856b6565aaabca88ca7d895ceb4359b5871a8965524a5aa666bab5cc8a858cb988945c6748657d845779858bd3</div>
+<div style='font-family:inherit;letter-spacing:1px'>657746a884a8e544977cc9a5b886577875b5a9586c6bd8a8a58ac677d5c56b6662a9795a67a344bfbbaaa45a63da9896</div>
+<div style='font-family:inherit;letter-spacing:1px'>ba78986975ccaa69aa6654b6b8bb6883948b8e5b79c4aa39b77644bb5cb968994396baab5c6c5bcc6b996d75865acbd4</div>
+<div style='font-family:inherit;letter-spacing:1px'>b88b69ad969a65c7a56c5675c5bb5688a54c445ad488b6a46c87cca567b89d79a46c5856a985995aba69b6a66a8c667c</div>
+<div style='font-family:inherit;letter-spacing:1px'>6b6b7dba76696c9ba5ae567584aa5b67b9586aca9697c66a4a5497b6899a693988cc775895558ca4ba59b7578b7a655d</div>
+<div style='font-family:inherit;letter-spacing:1px'>89d695a84444a9a78a45d799b896b9a5</div>
+<p><strong>trf_blocks.0.att.out_proj.weight</strong> · shape [64, 64] · scale 0.031800</p>
+<div style='font-family:inherit;letter-spacing:1px'>579749e8cb6a98add7a699ba684a7db684449576a689a88a8ca8696b858569785cab86564598573989aa8c46cd4aa768</div>
+<div style='font-family:inherit;letter-spacing:1px'>5766cab8667cb3587c79869845955b5b685c9a6bc74b68a847a75a64ca7858656a93796a577695d87b946b7859556597</div>
+<div style='font-family:inherit;letter-spacing:1px'>b8b75d669aa8b7cc77a67a8c6b5d89b5a94b7764677589673b38967a7d6779579c477dcb8a7c56c8a266971974ba5c7b</div>
+<div style='font-family:inherit;letter-spacing:1px'>86859c9785a6d9469a74da39c989ba8ca7af89c7b97b78ba7439778ba4c6b6b6b56a379a6797564769b7a4894a4a6999</div>
+<div style='font-family:inherit;letter-spacing:1px'>9799a76886a5d56aaa6888746a8898b799c8687778a5a4d8838cb5b9c869a56b8899a64d659ab5b6877847577bada976</div>
+<div style='font-family:inherit;letter-spacing:1px'>799ca9447a89496848bd3969c9c59688b8ba748a4695c5a589a9c6b85ab8aa9988ac649a65576a97645986874554b568</div>
+<div style='font-family:inherit;letter-spacing:1px'>5ca85b5c765a877689b7a4877a77c575c787ba585558876784a6754554ad6b9b5994c6a769aa8a5c946578b879877695</div>
+<div style='font-family:inherit;letter-spacing:1px'>c8b89949889b86abb554a7a526ab59656a97b8aa8a6ba467a7c8c4bbb73a6739774dd6658ca87c7783676858b4bd6839</div>
+<div style='font-family:inherit;letter-spacing:1px'>5b47c989877855695cc59a7bab478a95576798756cb8798974a7c89887788a8989aabbb6b58caa87b6b745b367b685b6</div>
+<div style='font-family:inherit;letter-spacing:1px'>9ca25958a88b79b8cca967b576889993494979696d67797c69945ad96838579b6b37b49b8dc79987d7a95b75b84c5b97</div>
+<div style='font-family:inherit;letter-spacing:1px'>c8b76978aad97d6456867a5995ba86a5bb778b9c859b898ce79579b6744684588797664a4c58a56bc69a6a7bb7c97a97</div>
+<div style='font-family:inherit;letter-spacing:1px'>6b6566a7859a8b85878a6b557b99956b57a5a9ba5ad9b5ac79989b485a7799758aa5567c6976b767c8568a9948c68c66</div>
+<div style='font-family:inherit;letter-spacing:1px'>ba6c7a44699bbd576b639ac5a6b6947888a989c79b866d8cc68b487734a6577767b6947a84974c85994a48aa79b9a4c9</div>
+<div style='font-family:inherit;letter-spacing:1px'>83c87aa88a553d76bc35c7a88a898476b75d5b59959889776b768bb958c967adbaa8a898bbb6d4b57c69ab8ba96a4c95</div>
+<div style='font-family:inherit;letter-spacing:1px'>8a66c5775b7b75d48bbc9a56685969a79657867ab86d59d6863c897b5a4678b94ab8acbb6c589adb965c647775ab9945</div>
+<div style='font-family:inherit;letter-spacing:1px'>b9cacb9895c4599bb355b5568a69a789773a5855c69666589438627b483a585b9995cca598957449ba88baac499a6655</div>
+<div style='font-family:inherit;letter-spacing:1px'>59b349c96b6d95575ac4a5684769ba5a48ba73a5a7a698766c8778acbc98549beaa44878866c988a485548b6989aaa99</div>
+<div style='font-family:inherit;letter-spacing:1px'>98c5a459a989aac98935a99348aa94255984b795bacd85799a86366b495a7b85a76758757454b9696a9a9b69bcbab49b</div>
+<div style='font-family:inherit;letter-spacing:1px'>975bcb669846baa8acc6a8ac467cb8c8a998b55b6a688b57a746a6755957a4b976bb97874ca5b997ab8b9b65cc7bbbaa</div>
+<div style='font-family:inherit;letter-spacing:1px'>56ab7c6b7aa4a78995ab3b8c65aa8868b5c575b5455948b5a85ad88a8988855746777694a7b98888aa859ab8cd59a6bc</div>
+<div style='font-family:inherit;letter-spacing:1px'>a769868ab78d585774969b988b8676a8545a5bb8b969aa55d964aa5964c5a7568898694b86ca55b75bada685d95b6979</div>
+<div style='font-family:inherit;letter-spacing:1px'>876a4cc9bab774b9abb979cdc6c58b8b8a3a7a66bc55ca9395775468563695c5a466a4675a8a8aa8bca7b8a5a7367696</div>
+<div style='font-family:inherit;letter-spacing:1px'>a898b3653bc559aa957c6757a835bc9956879858a49b488698c89964c777496547996a88ca3878aa85a7955ba479777c</div>
+<div style='font-family:inherit;letter-spacing:1px'>a57797987958c8d8bbb87c9cd9a96d5a85486a569b454ab78c5bc68a77ab5a69347369b4bc795858a77ca4d6a884847b</div>
+<div style='font-family:inherit;letter-spacing:1px'>a5b7ba8a9b594a79c95584b74a8b8a9a647cb66bbc43bdb988a7594757b77577ba4d9b956b467578995a63c544b7ba6b</div>
+<div style='font-family:inherit;letter-spacing:1px'>9b5a67898c9da486cb966446a97b6c696b99b57aa369a769544abe599c6a7897895b6a59b4aacc5d76967b765a779aa8</div>
+<div style='font-family:inherit;letter-spacing:1px'>b7b8d858ab49b78aabc8a65a5cb8768a5658a7b97689754b668a5859d969586ab6c9b6ca48aa598957a8b79b92b48945</div>
+<div style='font-family:inherit;letter-spacing:1px'>c894559759b9878429ac7887e9a7abdca7a5c7c7496db68e5bab736c8aa76756a386799bb3866c6b366784c7dd6553db</div>
+<div style='font-family:inherit;letter-spacing:1px'>4b87ab795b76b6b6caa97ab79599a969ac5b8d8a9b4898a665b859567a595a88a96c58bd49ba568aabc78ab689866677</div>
+<div style='font-family:inherit;letter-spacing:1px'>593a9c58895a9b659735b8a7476c388b6a776abba5b7846b6776c86c86447c558b688a8788b77b8958b86ba877865a44</div>
+<div style='font-family:inherit;letter-spacing:1px'>5b89c5c67568848cc3abb79bd7b66a8b59d74a968a56b558b4baab99967bba5b6596894b7d8556654b79a67b68b6ba74</div>
+<div style='font-family:inherit;letter-spacing:1px'>37a59a3daacb9a5a497978b68b5a7798b7ac5aa5899ac9c9b479c5737a979cb874b873578756a68bb9b9597b88774bab</div>
+<div style='font-family:inherit;letter-spacing:1px'>ad52b4957579a969897669674c47b4678a595488cc8b9868675b6a637cc86ac6b7c67baa5a869485acdca97979ec9b44</div>
+<div style='font-family:inherit;letter-spacing:1px'>a75c85889769bd49687a86b9868974a9aabc8857a6b4ac4b57a58c8596cc4c67b8a97d5cb4aab9886675b68599ab6b87</div>
+<div style='font-family:inherit;letter-spacing:1px'>979b648b8a588c467d86b5578c7b5b4b68c599666d5948773cdc97cac888cb765a7b5446477567b946793dd6bad77acd</div>
+<div style='font-family:inherit;letter-spacing:1px'>5c56b57b3884976586b8574ab55aca76aacc9898aa9aa6d8bab5aa5bac98ad574cd6bba647a4776a98866b867bc768b7</div>
+<div style='font-family:inherit;letter-spacing:1px'>8954bb5bc87d97c794b8675bc7b887c99c57cb8a76c8ba7ca695667a9d657588847a97ab99ba8bbada7667976c6876ca</div>
+<div style='font-family:inherit;letter-spacing:1px'>a65a5a7486aa869ba75474996ab4a9ebba46a238a586389686744ca89c45b988ac94ba6ba8a67677744bc456a9abaa57</div>
+<div style='font-family:inherit;letter-spacing:1px'>a9578a746669aa34b557ba88a67b5869887ab8a658768986c85b8363b77a859a9aa475876a896a72a657ca77688b9767</div>
+<div style='font-family:inherit;letter-spacing:1px'>b77c666b769858ad35cc47b76cc7a58a98abba537863886bcd96b55d746ba63c8b689a8c9a97a8998b88a775a7a976a8</div>
+<div style='font-family:inherit;letter-spacing:1px'>5b8397b6bb9b7a848977577b7b79aa86685b87ca5c775756c64867b66ba88b5cab87647ac95cb6c5ab59b76b36758a77</div>
+<div style='font-family:inherit;letter-spacing:1px'>68799469bb384b9c8a77c8cbc4d8a44c68a4959aabab73e9b88764998cb578664659a55559bb87bbb79a498cba648bb6</div>
+<div style='font-family:inherit;letter-spacing:1px'>6898a77668cbba47679b7764984aa5859b8878699845ab576578b84bb37d9b79</div>
+<p><strong>trf_blocks.0.att.q_norm.scale</strong> · shape [32] · scale 0.174582</p>
+<div style='font-family:inherit;letter-spacing:1px'>fffffffeeeeeeeeefffffffeeeeeeeee</div>
+<p><strong>trf_blocks.0.att.k_norm.scale</strong> · shape [32] · scale 0.178833</p>
+<div style='font-family:inherit;letter-spacing:1px'>feefefeeeeeeeeeefefffefeeeeeeeee</div>
+<p><strong>trf_blocks.0.ff.fc1.weight</strong> · shape [128, 64] · scale 0.030713</p>
+<div style='font-family:inherit;letter-spacing:1px'>c7b739bb6886a98b9c8668985865a8786b9745969bb9a7ec8388a6bb35579883776a68cc89aa5a9c93cb9ba9b549cab8</div>
+<div style='font-family:inherit;letter-spacing:1px'>5763598c96375757a86ab885a56865b6888b3887ca96b5d686c5b24657856ad963683bbbd856699a56c67ca8d9b8895b</div>
+<div style='font-family:inherit;letter-spacing:1px'>679686a353965c68a967d75dab5b5384cbd5a5b7b558376b895955a4e6bac977a68a6968899a57677cc898b67686c84b</div>
+<div style='font-family:inherit;letter-spacing:1px'>5b8965c69579c9bb4b859ab2a949d8672956779a375476b8a7ea36686c9e5593db56b965b7489748c58659b976c847a4</div>
+<div style='font-family:inherit;letter-spacing:1px'>c599b57ca677936a76b969b57c649b84c5c7889a9a6c98bc59c9a878598ba7868bb87b355ba8989967a8456373b7887b</div>
+<div style='font-family:inherit;letter-spacing:1px'>57b68ababcb57b66cc89a853678a8a5c5bab64c99b78397b4b77889a6c869778a55734547a77db95a8b45bcab5ca695c</div>
+<div style='font-family:inherit;letter-spacing:1px'>d6b389b88bb65a8b3365abc6d6ba78c66b86954d849b93b5c65a6652c8ab6b75784877a654879c86b9894a86a8bc95ab</div>
+<div style='font-family:inherit;letter-spacing:1px'>a4c495cdc9739aa4989b5d6cc75c99c8958555899b4a99b9459aab6cdba875caed96397bb8854b7857a95a99769bb478</div>
+<div style='font-family:inherit;letter-spacing:1px'>57862648c5369579a8564678aa788d5a785b75d58b9b477754568788bbb9cd68798a6a38acb5655da56d8a587a68ab9c</div>
+<div style='font-family:inherit;letter-spacing:1px'>65757686bba6a3ab7aab896446c96a4557b35958b3c446766aab38b7c66d9bd768cc68785676ba6b4a75747555a6889c</div>
+<div style='font-family:inherit;letter-spacing:1px'>57a5795984d57a3585aa9687646c6696cbbcab55ca9565467bb764ba6a7ca58aa6c7cb8c954cd85b593d9499c87b8978</div>
+<div style='font-family:inherit;letter-spacing:1px'>8ac4756abdb675a9c677b4674b5b98835288b55a6a45a855dac7b3695aaa55b78c7de748c796bc85b6778d878d6d7a7a</div>
+<div style='font-family:inherit;letter-spacing:1px'>8795257846ab9bcb87a96967acc45a8ac84ba879979aa588c8b5d37b955856858658aaba5765a67cb9b8ccd7acb37b99</div>
+<div style='font-family:inherit;letter-spacing:1px'>697b7a869586b65c4b6aac67b49a7a6a797ca64a6789ab6548773ccddc588558985368aa57589773c8749ba7a557bc86</div>
+<div style='font-family:inherit;letter-spacing:1px'>84d8cc977792788646a6a984b97a767a83ca9c4673395945b993a6a5875845bac64b5989ac6846abb73284a388769857</div>
+<div style='font-family:inherit;letter-spacing:1px'>bb7ba99a7a99d927487b5aa55a887baaa5667685b3459b5876b88bcd7e3d69a98c6677c7577ac574b7b9366ba47b6da5</div>
+<div style='font-family:inherit;letter-spacing:1px'>b98aab76446b968b67cb5a4b8dbb558594795663a899a8b7997a85949436888a7b9ccb463869477ab78689aa4c4b7cb3</div>
+<div style='font-family:inherit;letter-spacing:1px'>7c9bd9c45b3cb36968b84cb8764a8c34a96977857453a5c9855b78b67d3658e4ace73b86976dcb5c79768643d7bb2da7</div>
+<div style='font-family:inherit;letter-spacing:1px'>c6a575c9a695a7877a6558bce5a96a79a858744be53b986859ba84b475ae49948cdb588a9bb36a594cca486b97cc5ddc</div>
+<div style='font-family:inherit;letter-spacing:1px'>d7698b8594567c5c64b7d85a98598ba49564dd666a3d8b8c56984b93669687d3654abc79ba9b57c68a3658964c6855b6</div>
+<div style='font-family:inherit;letter-spacing:1px'>d8a35a33b8c7c8b49cc3a8aa8756676b98ac758467834aa9ba955668a94a97b56467ec5bcda6c689ca447bb18697bd7a</div>
+<div style='font-family:inherit;letter-spacing:1px'>9a49bb45b7d4aaa78c346797889867aa68387a74b3936a6b24c699a667cc4658b467aa8aa9768a687b68c85a8a5836a4</div>
+<div style='font-family:inherit;letter-spacing:1px'>62635b549c385c9b8667bbcc65daac9bb634a835cb99c588c5aa8acb44d69ba9b5d8a68954b2a67c775d58ccaa3b95a7</div>
+<div style='font-family:inherit;letter-spacing:1px'>87ab98857a76434b8968929b9666bca483c38c5878b96dabdca975b7d96d6d769b6b59688ca6559cbb7a36c998c89357</div>
+<div style='font-family:inherit;letter-spacing:1px'>557b9b567b4c88c635574469bb785aa6b27a49967b8c337b94468897a98bc65d866ab56449a64799c45c8a9c7b669a66</div>
+<div style='font-family:inherit;letter-spacing:1px'>d8b8a7ac45348bb7c6449bc96488ab69b9a359747476b79ab9868696a598b6c54b6cb5447bb645c55a663798a59668a4</div>
+<div style='font-family:inherit;letter-spacing:1px'>a875aa989774798d998b978bacbc69aad3948b6b7db9694944693b76b64ad94bc74babc556793c5794c46888e89d5597</div>
+<div style='font-family:inherit;letter-spacing:1px'>99856c8cb63688a345b57a84b87439579b65b8b8d7d967cd38caaa787e78a457a97b4ab4b89aa99a5476e966b8999a3c</div>
+<div style='font-family:inherit;letter-spacing:1px'>b58a94873c976555768ac59b6aacc58cc699bc37b9784a89757a48496a89a8589748ab649964877b635b658cdd55ab94</div>
+<div style='font-family:inherit;letter-spacing:1px'>ebc9a6ba7667ca777de97a56dc95ca8b56b658887759cbbbb9d96648a87bc3bb74b943b69a98686567ab948ac8849a88</div>
+<div style='font-family:inherit;letter-spacing:1px'>98856b62765467c88c4a7ba6665dac7966c547ab99bc5439a7d876ba56a96ba5ca9796b7bba855484696a9b5c69cc367</div>
+<div style='font-family:inherit;letter-spacing:1px'>a7a46869663968babad6c4677468786cc569ccab95bab74985baab6cd78c9555c6a55b58c768c8a73cba99a57d795d77</div>
+<div style='font-family:inherit;letter-spacing:1px'>69bb5768a2468dbc4aba7c8779bcacaab5b56a6599a647896486a4c8a5975b8686387c847836467b748763b6454aa4b3</div>
+<div style='font-family:inherit;letter-spacing:1px'>6aa4a7d8a55697538a868ba9ba885c9295c846968c73a98a556886579934c8c954a752a95546577554c8c93ab8ba8b5b</div>
+<div style='font-family:inherit;letter-spacing:1px'>ba6db4d6e6a48396366457b787886439869c8e47bd968877795d6bb739a7974b6d469a875dd885b744a957aa4bc7db55</div>
+<div style='font-family:inherit;letter-spacing:1px'>b8c4b9535b9883c477bc8ab6d75b69677749975479c95593cbab5595895b8a3bc56bcc85ba664989bb93899c885e5c77</div>
+<div style='font-family:inherit;letter-spacing:1px'>785cbc896678b8d57a6a886a4ab7b55b5aa666895687c8955469b8b9a8787775adc9b4b568cbbbc73d49756b3c65d568</div>
+<div style='font-family:inherit;letter-spacing:1px'>586ba8d78397697677657496776b8d5486447c85c5867757b58c556b894b5985cac4b96bc5599c8b7b67a947bc575763</div>
+<div style='font-family:inherit;letter-spacing:1px'>7d86999bb98abc8a976cc4b55c7b656797c4868468a98b9986b56b5b7a467668569789467537578bb949c3a4ac595c8b</div>
+<div style='font-family:inherit;letter-spacing:1px'>744c3c8b654c386b4a866d8d86cc7c4599a6da75787bb88b3d7595bb5d8576967ad3d5774a5c373bdb4884aadc388b64</div>
+<div style='font-family:inherit;letter-spacing:1px'>6c69c83473a68765c8b6595ac44747a7b7bb54c98c978968a7478882b68bbc963979b4578ba576bd8cb97bccbbb58c5a</div>
+<div style='font-family:inherit;letter-spacing:1px'>c9766935b5c7757d754ba4ab579556c9c5345a58c69b43aabb7c85aa88aca9adcaa8cb47ab6c68aa5cb6aca897bdc867</div>
+<div style='font-family:inherit;letter-spacing:1px'>8ab548962b957bb747d89599bc8553a8a8d789698564558b77d888489cb5ab6495cbcb7c8669a46ac347b664a56ba9aa</div>
+<div style='font-family:inherit;letter-spacing:1px'>97bc644669bc8ba5ac9557a944d764b98da4b55b9b69cb9b6d4b58abbb5bbb9a8b656cca8588bb4485e85bd59539a696</div>
+<div style='font-family:inherit;letter-spacing:1px'>a5378d3e8569a278b447668749b6e9c9a683887494a3b778793fc7a98ad54b845ba97a4b579b5877abb6d97cd879aad9</div>
+<div style='font-family:inherit;letter-spacing:1px'>6a8587aca36a67cb887b996a96ba6a5b7494769998d87bac3aa65896a99a4c8557c79947a63656b6698d765795696d6d</div>
+<div style='font-family:inherit;letter-spacing:1px'>a49accc7b8cbba87684c74a7d6a9853a9699a6678a97255d56a5b264ca7b2d5397bb996689b99575a49ca5a89a654588</div>
+<div style='font-family:inherit;letter-spacing:1px'>b654969a9894b787c5c57798cc89bb35854b64585bc67aa646a485b898565d6a5c7c74857c7a4578777945ca6a947947</div>
+<div style='font-family:inherit;letter-spacing:1px'>73b68998b93bb47bb9b5cd77aa79bb5d9885c4a9b755889674c9777adb6bb97654c9ccb6a87a3cbcad57bd657cab4669</div>
+<div style='font-family:inherit;letter-spacing:1px'>79956449b9b66b9a8a752a645779b9b4939ac67a48b39576abd6c88b9696c975ca79889863b9687b986bb95bcd87cdb7</div>
+<div style='font-family:inherit;letter-spacing:1px'>7b5789479db5b5b786bc7a594b88b4c869759847c83748a975cd4475a87b9788944a4559a3686b6597557c6866ca9eac</div>
+<div style='font-family:inherit;letter-spacing:1px'>c5ca86b8779c8a35d8764c8dc6a7735866938b45b5a7539aca9d69c7a8bd88a38873856b937665775865887647a45889</div>
+<div style='font-family:inherit;letter-spacing:1px'>a84788744a7695bb8589b967aa59b7c887fac4694455cc445626a676db9b97987a9d3557ab35a745c6b6786a558c89ba</div>
+<div style='font-family:inherit;letter-spacing:1px'>8a5474a78479967565b8a828778975869478d39a4d589a7d74695a598ca7778b7b586b98c94c975b96895cc7b595bb45</div>
+<div style='font-family:inherit;letter-spacing:1px'>a958486b7b858cd956d9ad65c876965d977bbcb55b498766cc947794d5654a56abbc95a938d6cb5ada65b3848a9c6bb6</div>
+<div style='font-family:inherit;letter-spacing:1px'>d5ab5b64a57a7a67bb58b75ca9a66d766495b8456cd9896c9abc56777eb649ca5c4937744b5738d7b897a496a9dbbb86</div>
+<div style='font-family:inherit;letter-spacing:1px'>c6698c94b6d568b745ec6b6568c9d52b975cc899866b736ddd795aa5547b7c557b7bdbb4b62aa7cc4ca465b96966a7b9</div>
+<div style='font-family:inherit;letter-spacing:1px'>a7c5585685ba99b8aa67a8bc46b4c8e8b98569356b46566a8795c64895b755b688dbd486ab63b72dc87a49869c7a8646</div>
+<div style='font-family:inherit;letter-spacing:1px'>4d87749965b749b69b87899b78dd85478aa49947cc5a499adaaa6b7a5c8b8787ab7a784889b674a467659cc2898c855d</div>
+<div style='font-family:inherit;letter-spacing:1px'>b86caa1377ac847b7885cb836b59daa8669a9ad4a67d587b85a67779656a66845b4bc5aaa7ba58d3da486a9685d58557</div>
+<div style='font-family:inherit;letter-spacing:1px'>9a444bab87656856867699979a765658c9888c999ba645a557ba74b793358ba6bbbcca98554887a7b8779674b7c45659</div>
+<div style='font-family:inherit;letter-spacing:1px'>7a8d7544548b784c676586964bb783874449486578858479ca5b95ab95978854b54cdb26d97b47438548b846b776866b</div>
+<div style='font-family:inherit;letter-spacing:1px'>b796b6556c5a6bc9ab76a9cabb88445b6c6ac383b6baa46596d47c69a68bb6c48a9a979b996d6cab59675a856779864a</div>
+<div style='font-family:inherit;letter-spacing:1px'>855a399888d87ba684b7a6c559347b4b9c64956647958a97ca98475ab6558c5b5d7aa99b877a867648759d94b978aa49</div>
+<div style='font-family:inherit;letter-spacing:1px'>c7956698bb85b56597796b3b67889857b76a7b5755565d45b798c594975c678c5d4ba5679a78b74b8ab49c57a797d48d</div>
+<div style='font-family:inherit;letter-spacing:1px'>3ca93acc6466c7c257a95ec597878a7983c89abc479c6556889968cae55694547a859884bb5c5575766969bb48a7a888</div>
+<div style='font-family:inherit;letter-spacing:1px'>47c4b8859597776dcbb9bb4945979766d7557db7ba366887ca74ab6a6d7a699b993a8b699345aba6455789774556d69e</div>
+<div style='font-family:inherit;letter-spacing:1px'>a5493a797ab5a77969589c96a679b49acb96a7966ca9a7b9997ccc7bc47877856589688ac77b8567baacc5c586b63bb3</div>
+<div style='font-family:inherit;letter-spacing:1px'>5a768569756bb5aa7b365358749bc95c9386b85a95bab549969a775556ac687bc5aae694b98bcbe69c468a74998c7766</div>
+<div style='font-family:inherit;letter-spacing:1px'>86478ec69969566897a45b7b5c47aa985a658844849cc674a99ccb67c495589ad86b8b897bab56a7a748c26548697cc4</div>
+<div style='font-family:inherit;letter-spacing:1px'>b97cb5a85ba678966a7a5759c8cb5c78c6abcab8bad9999a7c46c767695c955b8986a359687b635c8396984d5989768b</div>
+<div style='font-family:inherit;letter-spacing:1px'>7b97897aaa67b4a769b7494bbb64975bd4ab878366795b9a7377b99c6545b6665daac9add45b5c54c7cb7587e7759954</div>
+<div style='font-family:inherit;letter-spacing:1px'>995c95c95a69b4b7635bb7a77a5b5969ad86c3b7794c55946bc996bb5b45a57dcb95695788ab687a38b545796da8bbc6</div>
+<div style='font-family:inherit;letter-spacing:1px'>7a6887889b456567864a63cba756ba4849ac9b5449a9866ab6c9887a7aa7a8abda68ca757c86a5a57469a3647cbc85aa</div>
+<div style='font-family:inherit;letter-spacing:1px'>95c3c63c75a9657c4947c7c955385a8a84c57685698838239c677795563779c4686586664c887c388955a56b5ad976ac</div>
+<div style='font-family:inherit;letter-spacing:1px'>75b6997b65bb699867a8cbd763c56a9a9a99956b886c984ac86ca876caac8ccd6bb78a9b786d9869a7aa77a868baa648</div>
+<div style='font-family:inherit;letter-spacing:1px'>bc5734363d49da96bb8ac9ad9b4ba5b788ca79b5295d64a96766476dc9c4aa74c6a7c5a97aad898d466b46bc5a567483</div>
+<div style='font-family:inherit;letter-spacing:1px'>c46a3ac4b78387b8869659a9786acc7cc9b89c7a475d888aa85844578ac76d6a87466b9c7ca58a78857c695d57469ba4</div>
+<div style='font-family:inherit;letter-spacing:1px'>a6a763bc66a8688c8ba7a9c8ca867545c667a77449977859858c65b96b559596c4d5baaa98c556587566b959496a975c</div>
+<div style='font-family:inherit;letter-spacing:1px'>cab98c5a9c7593387963d8a489cbba6958b48b744447563995db689ccbcaa9a5c46687a68c4b9678767a5ba73a667bb7</div>
+<div style='font-family:inherit;letter-spacing:1px'>c757b58339aa6738b9cb85aa67d75bb488a6b5894a44c7a5b9a6adb74a696958ba9a4799aa7b96b58898a4556789d69a</div>
+<div style='font-family:inherit;letter-spacing:1px'>ca6a6469ca7a9495ba5ab688bc4b68979864ba8b6c9c775c4c86886bc477b9a395ad4889769a6aa4d5a6d27dc6b67cbd</div>
+<div style='font-family:inherit;letter-spacing:1px'>87759ba7944a766796a3a84ba585ab9cc95b3557c3469a5653654c44696798756c5b4cc8887a2a3778656447a9ab4474</div>
+<div style='font-family:inherit;letter-spacing:1px'>85676cca75785b4ccc5badab45a946a3abb8877b7ba8487aa5c499787645975caa6abba54668b4724b557169c3884b3c</div>
+<div style='font-family:inherit;letter-spacing:1px'>a4b3c694a4c979cb76d374a969b56875bb7d4b85a558693cba54b3664c3b7b25457aca8896bbbaab63777cc68a983496</div>
+<div style='font-family:inherit;letter-spacing:1px'>64b574c4ba84db7d7887b6aaa7c695a4</div>
+<p><strong>trf_blocks.0.ff.fc2.weight</strong> · shape [128, 64] · scale 0.030881</p>
+<div style='font-family:inherit;letter-spacing:1px'>298f8aab54ca6896a9bc8a66a89da45b8857596798595765944977786d7a6598db9768a4b7b978cbc6594a9aaa5c879a</div>
+<div style='font-family:inherit;letter-spacing:1px'>6967bc9887aaaa36b753abab6b48ccaab45bb6aba6d874cc67bc4856c9ba8a84aa7a59558ca44c9958ca969b5b3bb56b</div>
+<div style='font-family:inherit;letter-spacing:1px'>8b9a594847dabd9c77668978b6c7bc3748b74c77aab593aa8b799b5c56978694756c4acdf7c5a65a59874b985c6a793b</div>
+<div style='font-family:inherit;letter-spacing:1px'>6c9954b6a8986bc8b794895862967356c8e3d7ad7a58b5b73865bd93b5875568678a48a595dac8c9999b6b86899696d6</div>
+<div style='font-family:inherit;letter-spacing:1px'>d76c45baa79474c7798663667895559a567898588bb85d7797aaca769748ba94456cac686a6a9579b46c56cb8a6683c9</div>
+<div style='font-family:inherit;letter-spacing:1px'>c6584aaa4b54586a86a66adc8674c8969b5c4ab9a47bb3679749b9955485b997c789b73c8c5bcc44c889797a5c77bbbc</div>
+<div style='font-family:inherit;letter-spacing:1px'>9b7767c468997736da88d68c3a9c66dc5c5a97c844b84c4c795a9c669a86b8889c473a79a6b6d96d67c7b97847756869</div>
+<div style='font-family:inherit;letter-spacing:1px'>45886b69bac8a4a4558d9868d788858966885674a775c5b83a869748888a78b7b6aac9b862ab9a3a95cab84c68a4c9b3</div>
+<div style='font-family:inherit;letter-spacing:1px'>a9b59b4b8a7b877c77ca3ab7cab777a76bca9254769bd65459aa86a994597c89c6aa5b95a68cc6a8677aaa4bbcbabab7</div>
+<div style='font-family:inherit;letter-spacing:1px'>98a74bcc95ba4c578595cc6b8c4b76c9956788ba589cbaa26b777b88969ca6a67476a74a968453c88aaa596c8b9868d5</div>
+<div style='font-family:inherit;letter-spacing:1px'>7a5968aab894343a86968789665974acbc7669683a6679959d766952a4889a5a4894ab585ccc3f87b78999778b4b7487</div>
+<div style='font-family:inherit;letter-spacing:1px'>b2b59a88ccc6386aba564b5a859ba738db78637c7448d7bb954b7da6d9937b8ca8daabab4899559a6aac468dc4658a7b</div>
+<div style='font-family:inherit;letter-spacing:1px'>c878a8648375a5bc59698b577b98697896b4c567a548c66ccd84c6aa969c3964c7984ac845b999748676a78aaaba8656</div>
+<div style='font-family:inherit;letter-spacing:1px'>ac4da86aabaa57aaa6695a6747758cb65a935589693a887a457a75a696588b4649a558b776a6497a3ccb65876677bb73</div>
+<div style='font-family:inherit;letter-spacing:1px'>6899dbac757597744a466b969aba77b66265958576b57537955529aab68bca6ab548776adaa4a9ea98aba668895a37a9</div>
+<div style='font-family:inherit;letter-spacing:1px'>b947757569b67564a49a7c6c9d69aa44a599cbaa5dd6987988566a668aa48d3d5c7daa75aa57b7e6b748798664a95458</div>
+<div style='font-family:inherit;letter-spacing:1px'>b9b9777b75b5caba85868cac6a83674a3ca7b76a76e587c5b8dc6468c97869d7a3c8c6b33986668a88c5b46a55a54bd5</div>
+<div style='font-family:inherit;letter-spacing:1px'>699d66964bbcba3acc39bc89ab7b67956c7d8588684b5543d57aac4993b59c988b97b45a7c65bb63a96684586ac8b3d6</div>
+<div style='font-family:inherit;letter-spacing:1px'>8aac97367a99d7d3a699c62c57d4a54598ab69cb6758b77ab38555acab48c5859b36c7b997887579ba739d77d8b54836</div>
+<div style='font-family:inherit;letter-spacing:1px'>85bbd636a7cca94c9c784caca63576aa763c9968b9885a6b9594cb6ab89d9697557b97bac346b5c6a9baa599e887b79c</div>
+<div style='font-family:inherit;letter-spacing:1px'>889ac49c5d678457867696b6ab8a864677b4a59c879c795996dc5d575b56659784ab7b2beda5b64b6c464694b7e64575</div>
+<div style='font-family:inherit;letter-spacing:1px'>c449cc6bc57ab64dca685ca58cab36a868392b76c2728bb678a44b4399c6794574348d57665a89668b97b64cd6a898b7</div>
+<div style='font-family:inherit;letter-spacing:1px'>a985b9669cb4c7ac8867da96977744b8c5586cb559cba66cbc8a6b399b65d469497577384865ac98c68898b878458aa7</div>
+<div style='font-family:inherit;letter-spacing:1px'>a66648ca887cb633ac67b5b7a66abc8a877a27b489ca7ac77dc9c6c9d5876ba9abccb5a96a658a79b5a783cb8a99c4a7</div>
+<div style='font-family:inherit;letter-spacing:1px'>bb4ab9847d9d46793846569ab95b949a5565b993adac954c6456689a7d8c765cac575a9497ab4b6468748974c5bca789</div>
+<div style='font-family:inherit;letter-spacing:1px'>b9a99a5b66799d657c8a68a7aca78bc6c7765b595b6baa877c9a7bba97b8d77b3658966668883ac958b764a646895957</div>
+<div style='font-family:inherit;letter-spacing:1px'>9c6c63975d6d6685ac6bb3a769564578c54c5d9c3cc466a868ad664a9b455597ab88859c86d4c5676bb95a7583889b8c</div>
+<div style='font-family:inherit;letter-spacing:1px'>776ca9d726888456aa49b4d5b4a3847c63ac7468566568a88595a927b8683ab5579abb7da49bb9a7bc9c85cada875a6b</div>
+<div style='font-family:inherit;letter-spacing:1px'>88aa94578aba76a6b9875c89c8ab7c766576b65998834aec964ca779549b549865ba46978d99a78bb37966a78ca949ab</div>
+<div style='font-family:inherit;letter-spacing:1px'>bb43bab73566c2dbdab8955cbaaa5579b76c6348d5a3c99ac94c95a4abaab96c8768a997ba763c894659583c46887869</div>
+<div style='font-family:inherit;letter-spacing:1px'>d84bbb87ea8b948ba7c79a6b34aa7a8a5c38ba7d84b75d84995a8a5c5c9a7ac84c5c67d85798b5996bc478b6cabcc565</div>
+<div style='font-family:inherit;letter-spacing:1px'>8ab66a76a9c8a4aca8a4557aa35985b95ba49bc674aad8b5684597b64476735c6b6c556744c5b69884cb689c767a9b54</div>
+<div style='font-family:inherit;letter-spacing:1px'>b985a94a6895b98cab664b83b88545774a8678ccaaae8a6568bb58678a5c4555737978c4954736aa9b6bba5b576388c5</div>
+<div style='font-family:inherit;letter-spacing:1px'>6cbc535a76478259c8ca87b7abd86746b9549a95c5a778796896c765b539b6947dd56556aaa8946a9bae79c464695897</div>
+<div style='font-family:inherit;letter-spacing:1px'>9aaea5798d983c7b8a788634a5d7c56a947a78b5bca8a6e8453ba6b48ab9974c546465c8495376659746a5a8b9aa9aa9</div>
+<div style='font-family:inherit;letter-spacing:1px'>558565a8a44976559bb77c886746acc8b4444ca887c479c8a5acb9cb355695bac47a7bb67489565b4bb5649c664589bb</div>
+<div style='font-family:inherit;letter-spacing:1px'>686585b4487c957996a866589a984da49c9cc5c8677987b7bbb8447797348756a95959c7badcaa6b7b6964767c7bb499</div>
+<div style='font-family:inherit;letter-spacing:1px'>8c677bd997bca7568764c8645c4bbc797a848b83c73b7cb696bcb8ba6b8c5666ab77868bb8aad4b64565a7887a7bcb47</div>
+<div style='font-family:inherit;letter-spacing:1px'>abc46648c8647a6d9cc37c8645ca98dc4a6956bb747ba996b66a6a675bb78b3a99d7a3a84ab75c6b697bd2594678a3bb</div>
+<div style='font-family:inherit;letter-spacing:1px'>b9bd5d7a48c5558a57c6bb6778479c74c98b5b8597878c49e687487788ccbcbb6b5a447cb55a98c63bacb755556a4a4a</div>
+<div style='font-family:inherit;letter-spacing:1px'>7999697463467a9297845b899538a6784b7ba9a9a84b7694da3a7a75577d877ca546b5bbbbccc77795b989677665a83c</div>
+<div style='font-family:inherit;letter-spacing:1px'>b64c963a4684c78a775a6968b8b48ad568399bbaa73a95a8844bcac6b585858976643ba969b8baa34b898bb57c794aa8</div>
+<div style='font-family:inherit;letter-spacing:1px'>a4c7a7598cb3ab79457953d48b955874b7457b4964a7442978ca895be8438b6755637a5b9567b479d8bab8cab7898977</div>
+<div style='font-family:inherit;letter-spacing:1px'>bba495b8799baaaccba67ab599ab55c66675848698a54b94a3b54d88944a47879886997e94bcb58a96764b3746dd85bb</div>
+<div style='font-family:inherit;letter-spacing:1px'>8567665895635b9ba554535b6589a97a9c6b7579a653757966ad4b9498a84834ab58b98946754b85ab77abbac7557a68</div>
+<div style='font-family:inherit;letter-spacing:1px'>778897577b76baa4c547959ca7c9a894c49566c77687757a94687a5c79a494aca9c3c3c6b6acc78aa6b9bd84896799c6</div>
+<div style='font-family:inherit;letter-spacing:1px'>382a46676a96672693869a4798786c7c298665bc6658ac98b8ac59a6c5cb14489d276c7a844a974ac8b75536839597a8</div>
+<div style='font-family:inherit;letter-spacing:1px'>58db68b7bd98688a682984baa98657b5a5c38cd4aa8a68479db9a9ab6cb7da6b78a746a963435cb385a6947b739aa7a8</div>
+<div style='font-family:inherit;letter-spacing:1px'>97573c8577b6597a8c658537564a875646397755b5976c868979764b8aa75a9c4988ab8994692ccc489b479cb9cb896a</div>
+<div style='font-family:inherit;letter-spacing:1px'>7ba45997ba3b9355c6a6a8da697d7288888d9c7b3ba4698666878a555556cd4b3d97693d9a6589cbb88ca59848a577bb</div>
+<div style='font-family:inherit;letter-spacing:1px'>6b679b39d9c5a99c83958b6776a89878dc99b75b976b3c5b6c6d56446c9635396ea97c97bddc55b94c5b65aa7a97b775</div>
+<div style='font-family:inherit;letter-spacing:1px'>6a7a47778348b8dc89aca6a3798939abc9ba7a46c4499a7abb58a368babd89c3c8755589c66b9a65b383955b67597844</div>
+<div style='font-family:inherit;letter-spacing:1px'>d8e7b7d9a9c4a93b3868ac888bc74a97d69579997b66ab866769c9abcc549c976a4a4c5ac85456c458d9856a9b69898b</div>
+<div style='font-family:inherit;letter-spacing:1px'>5584656aa958678769c785774646774a4a6587568c7bb486a657bc77bab6a77c9895b6bc7a647b98bb558777b9a957bc</div>
+<div style='font-family:inherit;letter-spacing:1px'>99c9acc7b76b9333a96879acacba8c553699388a4a845c7b87b9b7785996945c96a6646b7955995958c8648d56877acb</div>
+<div style='font-family:inherit;letter-spacing:1px'>5b8a5746d86cb9839aba9d84e6c365ca9d46a67a7bc778d646b79bc65887a967476b45775d573883b5575549b988abc7</div>
+<div style='font-family:inherit;letter-spacing:1px'>5b7c5c6b78b968986947b9c897b85536c89488edd5b8caabcbcac596d84546b8a98b66b99475c83989689977a9676ba5</div>
+<div style='font-family:inherit;letter-spacing:1px'>6b5c98cc47b5998663c76c38cb453c9b86d6e98a55acb4b7b9979547aabbaaa9c4b69b6648a4794883aa688996776899</div>
+<div style='font-family:inherit;letter-spacing:1px'>499b6a9965589b4b58ae778b9bc69bab65a9528a558554bbac7c355576b977ba4e5b4ad597555ba76544c94867676b67</div>
+<div style='font-family:inherit;letter-spacing:1px'>9885a88b698977b3985bdabcc38a95b88a9589b4cd56856b8776db9ac8ce9699c9a67b9cc68b78d9cb8433b3a8a99b6d</div>
+<div style='font-family:inherit;letter-spacing:1px'>a57d65a7364979b9a7a44a854aa7b79565bd975988c58ca6b575ce443cbb446b6a6a9794c875c58789c7cda7b589959d</div>
+<div style='font-family:inherit;letter-spacing:1px'>4996aa45a9b87b6667a5bd74c9649857c765587ab7689aa9b74659b359c89cb5c3564896c8ab8658a8757c7caa845b43</div>
+<div style='font-family:inherit;letter-spacing:1px'>37bb74ebb58ab486775dba583a75a58e9bca39953c8b9be6aaaba867465b7745b99db569b89c767b5676468b94ac8d46</div>
+<div style='font-family:inherit;letter-spacing:1px'>569b5c54dcbc454e97869495a57a7987775dbb58a5a6c6956858c9a64b99abb9879969769a77b868b575d6855a96b6b4</div>
+<div style='font-family:inherit;letter-spacing:1px'>4665656a55776db58bbab57b95d88bb64a499a3ab49c97bd6b667439b69a996bbaa68b77ab6abce5754d74794bb77444</div>
+<div style='font-family:inherit;letter-spacing:1px'>d769499b3a49b557b6b766bc898485b46877c3685bbc87b373688744553699bbbd8cdc766897da98a649599a57ba5a8b</div>
+<div style='font-family:inherit;letter-spacing:1px'>84c86bba65a85aa96a78855a6aaa6aa77c98b9b7ab4cb9ab8c4476b78d6da456bb75257759b9cb8a83675797bc852778</div>
+<div style='font-family:inherit;letter-spacing:1px'>b9a95aa79b795455ca7533a6a727ab46d869cbac6985435897637d6864a88a976e9b6a87c57b6ba6855aaba64dacc6cc</div>
+<div style='font-family:inherit;letter-spacing:1px'>7667b978ca6a6b4aab7a9c75698469bc5a6376c5457ba79a66a6b98699447668c4a9c884b5b59596c99644ba479c546a</div>
+<div style='font-family:inherit;letter-spacing:1px'>86c747d9b779a8487a666d9c4b67a684965b88348b6b8bc5cc476378b54598867a9b9794ccbc75669b896c87654c8947</div>
+<div style='font-family:inherit;letter-spacing:1px'>75ac5ac8778cc788aa796dcab6568a966aa65bba6b59635bb576796d7b559ab7ca58588a97a97493d9b5668b955d9b36</div>
+<div style='font-family:inherit;letter-spacing:1px'>9b77c779a86a48479a885a69c98a69d48563ba73487359ae8ada68783a6bb4b6b96894c49678b7a8556994548ba47a55</div>
+<div style='font-family:inherit;letter-spacing:1px'>953c37a75b6abb7879558c568cd757687475796c687697d679995cb687648466968a79c6c8e9ba8438c879976999bcb7</div>
+<div style='font-family:inherit;letter-spacing:1px'>98b949668ab5a9b6a86b8a8bba7b988b5b86c9b679778aa8abb8896887a978a762738475aaaba77db953a8b7bc98a8b6</div>
+<div style='font-family:inherit;letter-spacing:1px'>d75ccab66a76579999633b4778eb64ba5a8a89bbd876b6577639ac77dd6835b778d67d54893c4b77aa49a78aca979c7c</div>
+<div style='font-family:inherit;letter-spacing:1px'>a3845a59c5955a49ba5489b6aab8c3ab385894668567444c95a87d8b98c7ab595a6759aab8455a55a6c4499b88b5b458</div>
+<div style='font-family:inherit;letter-spacing:1px'>97c97b57d8a4b6799da75c779d99a367489b657776b39b77aa5a6742d979c95c3696c9c9954cd997c458d6c5a69a56ae</div>
+<div style='font-family:inherit;letter-spacing:1px'>9b9ab5776a85a84a8d6b8b564487776b8dabbd9a8b6689445a495c766c69c6755abb69a78d64b985543792c97c9939e7</div>
+<div style='font-family:inherit;letter-spacing:1px'>b866ab7be884889b668957744c5558973695957754a87738b44bb844c8566ab567c9a96d58547ac68aaa9888b87c3847</div>
+<div style='font-family:inherit;letter-spacing:1px'>8b9b96966d23885bc8a67595876993a835b4774457ba484a99abb77b7c897956d6c65596a8664a98a84b4b999a5ca735</div>
+<div style='font-family:inherit;letter-spacing:1px'>a88a999b86a59695d876d6999b9d78dbbb9acc98447c8d7c9da74cd54d497958c99499a96776664989d7b45d8a867c8a</div>
+<div style='font-family:inherit;letter-spacing:1px'>75657765647687683986ac8978b9843a9eb37b8a25a6a4a7bb62ba7786836a7c9a5ad5a8489aa92a95a9abcc97688437</div>
+<div style='font-family:inherit;letter-spacing:1px'>38d8635c4a66a7b6b879b35859687898b5aa6d98895794a5bb78a45ba7a65a9d58c6847a6687c44775bc757869398679</div>
+<div style='font-family:inherit;letter-spacing:1px'>da5445b589b7874775c6598875a395c98aa877bc56ba8a3678b6896585787c747bb95b87756b8da55846778a66a94c77</div>
+<div style='font-family:inherit;letter-spacing:1px'>6bb5a6b98556b777734dd4ba7bb755aa76a84a75c8478959858bdca5964746755bc75a75975b5495976896463cba787b</div>
+<div style='font-family:inherit;letter-spacing:1px'>9a84857817ba4b88b5594583bc9959c7</div>
+<p><strong>trf_blocks.0.ff.fc3.weight</strong> · shape [64, 128] · scale 0.024775</p>
+<div style='font-family:inherit;letter-spacing:1px'>579c876869478ab7936aad3aaab76a7a95aba9c6a68b98a9689a69669577878894a9465975b66756886aa7769a49ac88</div>
+<div style='font-family:inherit;letter-spacing:1px'>83b6789ccb775c76bb5ad86898694bb6675845679a78899b66b76987c788895dc744a6568cab66989a9ab4997cab87b8</div>
+<div style='font-family:inherit;letter-spacing:1px'>6b76bb585a4659c9b68a7a5bc379c7aa56baa7b9857b9a6964e856649787da88888b4649889a699577b7b79978b48549</div>
+<div style='font-family:inherit;letter-spacing:1px'>9a95485a5bc6965387bc85668b8cada86b979dbaa578a93d5b66666bda5a8a9964a88d5766b7a884378b699978859888</div>
+<div style='font-family:inherit;letter-spacing:1px'>a659abcb4653b467dc9888884655d84a6686a456aab6335a92ea6ba973989b38a95a63cbabca5d8a664b6a8b6854a8ac</div>
+<div style='font-family:inherit;letter-spacing:1px'>89547897c95a67787be8d47c2963c435b96896598635596978aab53a87996694676b7a7a99a7988a7aab99c784ab7c9b</div>
+<div style='font-family:inherit;letter-spacing:1px'>b6676a89949c6996965c4975d8655bb9b969ac999a448a654b6cc54667873656c25389977d9b34737ba4878da9677393</div>
+<div style='font-family:inherit;letter-spacing:1px'>d687c798ba77869db399768757c7474ba9599646644b758694537bb34687b97857c5d46dab987b7c587b7ba938a6489a</div>
+<div style='font-family:inherit;letter-spacing:1px'>757d987ac579374ac69b88798376a97b8ac5c8954aa944457586bba696b8a58d46756a589888998b5a9b8acbb47c6379</div>
+<div style='font-family:inherit;letter-spacing:1px'>ac454a46a65668b8a655a78b96a8a768666798799b5ad76b9868796588a67996a6ba46734b965983bbb77796669b858a</div>
+<div style='font-family:inherit;letter-spacing:1px'>77587cad6b8b9a6c67897b7ac739983aa7475546788ab677a87b7b588978579aab69b6a6c4668aab7969a7bc4bba9477</div>
+<div style='font-family:inherit;letter-spacing:1px'>c4cc85cbd8a696d696355885abb58587979b985a867b678a695993ba4c8a67788699454bcbb268aa9b46378cb8959c6a</div>
+<div style='font-family:inherit;letter-spacing:1px'>54867b6784559bb6cb788b95ac85a849579a3a5568ab8579b75da757896ba85b768b8a695a863ca7aaa79988895986a9</div>
+<div style='font-family:inherit;letter-spacing:1px'>99773a6cbac88a3a47a688a8cb99a4599956b4b9a85876b57b4797b698949b97a5a997aba8b57ac98ac97698cb499a69</div>
+<div style='font-family:inherit;letter-spacing:1px'>5b9bbb978855ad4849776567bb85b488976787a87a88a67cb6c6b74b67889c7548a48645838c568d578cc77b6b757ac6</div>
+<div style='font-family:inherit;letter-spacing:1px'>754776c69aa6a5735a858a85b967ba5a8a84ba5d8b88b89a59856b3897bd6d699e98b8475866746a78798989d795877a</div>
+<div style='font-family:inherit;letter-spacing:1px'>68865a66a5785b9c566766a5a679bb4c378aaac495689ac9498e6576bc559ba59a8c27b758eac6748abcac8a575e96a7</div>
+<div style='font-family:inherit;letter-spacing:1px'>98399c67964a59366c9486687447674aa5654a977ab797895a8876476768669c5589779c7b9abb657b4db68b8ba59776</div>
+<div style='font-family:inherit;letter-spacing:1px'>9a56ba86856a596b67597ca74659b87c4ba9aa87bba98a46857ba467886565a8866593386674b7a966b5a99b485c6ad8</div>
+<div style='font-family:inherit;letter-spacing:1px'>676a59a3a6469a97a2b85ca7a9996773cc3678b9839d699dc654369c5a7b787b78bad98279aa6c667d7bd78ac5875964</div>
+<div style='font-family:inherit;letter-spacing:1px'>46a99466b768c76b3a4d9c89a9bb6567669b4ca8799765eabc38a55ba984c9bb69d646c5743855a6585876759967b547</div>
+<div style='font-family:inherit;letter-spacing:1px'>8bbaa978a49a586985c759aab9c88b7b6996989878b638d5abba6879774ca8a78a848968aa47598a4999449b86bc5685</div>
+<div style='font-family:inherit;letter-spacing:1px'>655b88cca98a667aa5869776ba78978c38a8b699b7bb66676984a4a7474ecb798946996648cab39999b7c758966aa367</div>
+<div style='font-family:inherit;letter-spacing:1px'>9a53a5458b666a75c5b8b44859ab7b6365ab98888aaa687cb7a4864657b89aa6ca98796769ad637a4576b35b7abab7b6</div>
+<div style='font-family:inherit;letter-spacing:1px'>9745496a7b9dab36a7997aa8762755c65a7587888879b7c88c8b9677b7846a8a69b47aa3a897565a4974a889398a36b9</div>
+<div style='font-family:inherit;letter-spacing:1px'>a978466985ac4657545ab5969a8767c645359bb8bc988498777a4cb7b9597859a889b98777577a6a8dd6c6c796c9aa88</div>
+<div style='font-family:inherit;letter-spacing:1px'>49d59887478e957dba57766854a8b7baa6dda5aa775eaa7586cba6aa55885aa7789c599967a9a44a95c99379a8b8a69c</div>
+<div style='font-family:inherit;letter-spacing:1px'>57a75a686596ab96cc89a5b499a6779b9c76d78996a6a53647a3c877d3888865cc8b868476b79bb56599b88a6b64a785</div>
+<div style='font-family:inherit;letter-spacing:1px'>687c6aa868bb5c67a44795a569b9377a4ab855bd5646b76aac55bb7977a7adba9a95bac5b365897c86858a8a557b7a79</div>
+<div style='font-family:inherit;letter-spacing:1px'>bc75697669979a754596949bb7a86768ba5688b9b65798774ccb86bc7c89cd3b5a54b99b795b868b66866a7b488dba76</div>
+<div style='font-family:inherit;letter-spacing:1px'>584a549c965a9697575a6b58bb7a4b566c5ad67559b5e78bc787ba79c866b48c7b597ca59ac5788588e46c9968a89a78</div>
+<div style='font-family:inherit;letter-spacing:1px'>9a985aac7ba8895be5cacc6a7569676ac975a677b8b56a6664489d6567d7887683cc7778796b8749968ab69724b7aa74</div>
+<div style='font-family:inherit;letter-spacing:1px'>7567c9b57866abd3895b3bca6dc9994a8967a69cb686aa6477964b3d7aaaa495a5e9359a7b45a568958d67b7b479eaca</div>
+<div style='font-family:inherit;letter-spacing:1px'>47a68c6abaa3cc8d895594836d89bc4b59776473a8858aac88baaa6b96677c9454598ab67d95967775ab9dc768ab866c</div>
+<div style='font-family:inherit;letter-spacing:1px'>8c9539ab587b49a6a4983ba59c6d3d647a37679598a576897698d7888759cd474685868b75a8a59934a64ba8c9859864</div>
+<div style='font-family:inherit;letter-spacing:1px'>b78ab69a55a8b866768d5988a6a759885a46958684c669c876a856b8586bb8bb489695868bbc7887c8ab8678c356a5b6</div>
+<div style='font-family:inherit;letter-spacing:1px'>b565bca757a46ad95774a88c47aa874b6c6b955a774786948a867a5c679a8b798945a5a78789a5649b55b756768cc996</div>
+<div style='font-family:inherit;letter-spacing:1px'>8555795559984959b788aab4b9677665587a3986caaa9bba967baa744798954aacac66ba697b7869ba69995897a5597b</div>
+<div style='font-family:inherit;letter-spacing:1px'>a88aaab9c76489844996786b75784a9567676579a679786744996778777bc8479c674b77a4694ac698d788798a8c46a7</div>
+<div style='font-family:inherit;letter-spacing:1px'>8c9654b8c53a69b7b8a8b7a78888b6bb9c77b5a6878776a576a5d9784d6897ca5b95a7ba695ea76b789c57957b5c8797</div>
+<div style='font-family:inherit;letter-spacing:1px'>c565a556babb7595969aa8959768a89bdbb69a5b8589ab7a9cbaa64d8869c854675b9958b3a875ab5a5637a3655b8595</div>
+<div style='font-family:inherit;letter-spacing:1px'>a88b98a88a49798598555654749844b79795679cb934ba6998cca59738c8b96bbbc5c63b9b855475e98a9a76b8b659a7</div>
+<div style='font-family:inherit;letter-spacing:1px'>849a6b769a49c5666ad46ab7a49874c854384ab967c955a39375365d5ab9979b7a9666b758ba9a68768a8a758aa77a97</div>
+<div style='font-family:inherit;letter-spacing:1px'>bca795a484987a476b76bb79b47676c9c96ad5867a6b484ba66b75664345794786894496965b4acbb97b858662c56446</div>
+<div style='font-family:inherit;letter-spacing:1px'>8696aa59b54caacb6d768897aa4548ab569675ccacb9a86c7c7a738787a7a879798a978b7947c8685bdac887768d65ba</div>
+<div style='font-family:inherit;letter-spacing:1px'>ac555597747b8c59a979657a9c79ca796ab7b358565b685a38ba6399aab6578d4676b68565a64bb886356bbaca897a89</div>
+<div style='font-family:inherit;letter-spacing:1px'>595a669866d96838b67b5c458c7894aa69b9bc83b6827a7ba737a55c6739697a6bab7489a95698a6c568567a434566c5</div>
+<div style='font-family:inherit;letter-spacing:1px'>98ca88a96eb98a558999a666764745896c67ca978d59a7a78783746bc994d7879738a5967c5885d6b98cb66b9bba9aa7</div>
+<div style='font-family:inherit;letter-spacing:1px'>9cdaaa69a883ab59eba977aaa64755b4b7a6884782674d7776a684587c88a9689baac4856bb895567ab8c53a856796b6</div>
+<div style='font-family:inherit;letter-spacing:1px'>778cb9794cb7588a797ca764c5c8a4d8a8a7583ca9b586a57b64996a48a78486cc6b857a7a6bca47b575899b466aa6bb</div>
+<div style='font-family:inherit;letter-spacing:1px'>9a858b36498d57caaa39758ab587396654787a7b8ac28b568cc7946b978945c387a8bc998a497cbbbca9786498769b86</div>
+<div style='font-family:inherit;letter-spacing:1px'>477c695b57b976989d7985564884b3aaa6c8ae58b66664668dca647765ba777a69747b9595c47c9858886b537d9bbb69</div>
+<div style='font-family:inherit;letter-spacing:1px'>775b78865ba5bb89a8a69689787c945a8a77aba799677a596a96c8bb74ca663679694387bb8ba5874a764c7878ba5a57</div>
+<div style='font-family:inherit;letter-spacing:1px'>8a87889bc4b87673684a99877bcba8b6bb798984968bd99895675a6a48c962726dca648a58aaaa49764d64a457e8a99b</div>
+<div style='font-family:inherit;letter-spacing:1px'>7939676a7b8a56c9a9d95676994a7a95966d8a6b8997a77466759697aa4ba797a759cbac564695b9979655787c946859</div>
+<div style='font-family:inherit;letter-spacing:1px'>966c857a6558aaa6aba589a5797a676a6638b667bb555caa6968cab987cac4a7596c89c69d95c699b8846878c884b778</div>
+<div style='font-family:inherit;letter-spacing:1px'>679467897b34e74a88a8a988abbaa5785cb588a7a9bc7873bc87c3a89abc987455e6b5c8a78cb8696a74aa5575d95c99</div>
+<div style='font-family:inherit;letter-spacing:1px'>aa889486969da37a496a8aa84acb356569785c69777a8ab8a7668929dca965a74c7b289bc8585d7ba97397a97d8d469b</div>
+<div style='font-family:inherit;letter-spacing:1px'>acc9667a9958b6699a39658a86988aa84768bb998c9a475a9b6c9a79ca754867a98c7c45b65969b6ba69db58877a5a5a</div>
+<div style='font-family:inherit;letter-spacing:1px'>aabc7a6a5696956a6587c96b34b397ab9885b7656cb866da787768ca852b8a4aa948a569a4ccbc948a6975477897687c</div>
+<div style='font-family:inherit;letter-spacing:1px'>7ab8c947aa98a866ab887977b5bca5acc5c6ab6aca6a356b5785a497b6588aa576e89b7c87b89579669aa78a59868795</div>
+<div style='font-family:inherit;letter-spacing:1px'>4a54c68aa69a5876e4b65b864698bab7494537aa66985d879e9d9c6a65b9c76666bb4554bd575958a8799985b9754687</div>
+<div style='font-family:inherit;letter-spacing:1px'>9a536b9b66777aaa849c4ab666cb666996589bb895887a7b549984779d9b87688b77e8459b47d78a6a48ac8a55c87878</div>
+<div style='font-family:inherit;letter-spacing:1px'>c7b93a4638b8b685d865876cbb57cbbb5a9b755578c888299948baa7ca96889578a628bb98764674578a855d99a55449</div>
+<div style='font-family:inherit;letter-spacing:1px'>bbaacc9b788a8986967ab74688984bbb69c56a57887a9b688647838ad649587aa3568989a77d6c887a6869699697b498</div>
+<div style='font-family:inherit;letter-spacing:1px'>bad79a67499a749a675954979b867ac787a99ac84d48a7a67d45598d5a957574338b6bb876928bb887637a8469ba4a79</div>
+<div style='font-family:inherit;letter-spacing:1px'>5a9a257baa699c784daa759aacc759b7a585ac9d5cb5bc8d8a94466589c7969c6a98794bbfa7b56a7996695954d85536</div>
+<div style='font-family:inherit;letter-spacing:1px'>ab5458a7aacb8b48b396b8ab56579b63a7b6989cc5bb78a84957375a94647967889b7c8b5ac5a98a559d739b85ba6685</div>
+<div style='font-family:inherit;letter-spacing:1px'>4c57a8945a9a5b5a59a87874454b797a99bb8ca6b87638b74359bca6a868c47a65b998b398b7a56aa6dc6bb769788785</div>
+<div style='font-family:inherit;letter-spacing:1px'>78498673da8477a6564884d7689799bc66764b5bbda87958ec6bcae997a9e7865ca6a6958aa3a67999ba5983768587a6</div>
+<div style='font-family:inherit;letter-spacing:1px'>589a698abe9f8997888594c6a8cb7a5b67b9b87caa87c757886a377857c5b7ab7b7cb979a46b565bc89a7569557b59a3</div>
+<div style='font-family:inherit;letter-spacing:1px'>6b945c56b8c9c76a84679ca8897b895835ab678bb9777635988c64ca96554b6898897a6976766389755889483a5d6d9b</div>
+<div style='font-family:inherit;letter-spacing:1px'>b8c66679b9d675557a7686477a645d78b577467a96caa9695888b79a75555c7b789a876799875a5c976c9596666c7c55</div>
+<div style='font-family:inherit;letter-spacing:1px'>8a5bab4cba877b984bb876756655ab46c385ddcb8877b95bcb7a4aa98cb9845b3bb49b5986a65ac95d78967779c47b98</div>
+<div style='font-family:inherit;letter-spacing:1px'>b6b9aa95c97885584b99a8939ca3496479c8988ac8a7baa6b9897d8ba938557ab68677b9aa888689795bc655a974657e</div>
+<div style='font-family:inherit;letter-spacing:1px'>775b8788699667a867bc9868aa6aa7849675b6a6d6cbc6acbcba5659383784a576a9766a73797a75aa49b69a89b4a58b</div>
+<div style='font-family:inherit;letter-spacing:1px'>a545a8497c7996886b56e775887665979b9998a9a76b9c9a6956d497aa87ab3aa8b8c95ba7a77a4699b7a6a4969ac597</div>
+<div style='font-family:inherit;letter-spacing:1px'>686963b39777b97bb84ae87aaa6a98698b975ba597c8b8c8877c88ab7ab59a9b5b74679a72669aa88bd8b7767582ac6a</div>
+<div style='font-family:inherit;letter-spacing:1px'>98bab88797b8a6d746c9b97b526c58b7964a277597b58a548569786959b6cbc5a867bbbd6b9c4a5848967c7638b96994</div>
+<div style='font-family:inherit;letter-spacing:1px'>78865c98daa3a8673558b774b55b45b899a95dc9d5a9857a76ad89a7a7655a4d5473499b9bc6a7365ac27a487a669798</div>
+<div style='font-family:inherit;letter-spacing:1px'>a6986875a383ac986a9ba5adc6955a56a795bb5cb75b96b4abc66a9999ba7a88c9a9cb8cc9bba9895385ab67c9c37b8c</div>
+<div style='font-family:inherit;letter-spacing:1px'>a87aa7765c6a8b57968655a6aab6a8b49b99ab665b9598989666458c6795d9b99649c798d7b7776e48949cac864b96b6</div>
+<div style='font-family:inherit;letter-spacing:1px'>c88c5c765c64657ac5586868987896685aaadb7c6895c6ccca88aa57a545385979c8686b4b9588785689a6cb46c77685</div>
+<div style='font-family:inherit;letter-spacing:1px'>5d8ab9bb478c65968889799b7aaba586d7299a45b8a49994a9ab682675bc66a8a77577887669ba5a6a885da95997756a</div>
+<div style='font-family:inherit;letter-spacing:1px'>8b48769cbccbbad793b9a8996728cbc86a77c5795699589c9ebd74a87987a7ba95a6a6a87a68957849a5b6689b6a93d6</div>
+<div style='font-family:inherit;letter-spacing:1px'>4a769799876d5ab5ba696766a76944b8</div>
+<p><strong>trf_blocks.0.norm1.scale</strong> · shape [64] · scale 0.156563</p>
+<div style='font-family:inherit;letter-spacing:1px'>ffffefefffefffffeffefeffffffeffeefffefffffeefffffefeffffffefefff</div>
+<p><strong>trf_blocks.0.norm2.scale</strong> · shape [64] · scale 0.155766</p>
+<div style='font-family:inherit;letter-spacing:1px'>ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff</div>
+<p><strong>trf_blocks.1.att.W_query.weight</strong> · shape [64, 64] · scale 0.029931</p>
+<div style='font-family:inherit;letter-spacing:1px'>4c55536a395b7bd79563ec7a9a595a986a9beb649a6889d8c8b92b667bcb7c796b5947784aa5a9b95543b67c979a6588</div>
+<div style='font-family:inherit;letter-spacing:1px'>45949447497b76a83877976883c446879ab4b95ba754c57b8997866b768b76a47b4aa9d696948d4d6589499ea7d777a5</div>
+<div style='font-family:inherit;letter-spacing:1px'>7878a75aa8cbba7a8455d7ccba7589779798843ea7ce9a78879e6b8ab54b3d45577867b39a97b7a99769bc97b97b9f94</div>
+<div style='font-family:inherit;letter-spacing:1px'>556b7c6b6b5aa994798b7c88a978aa7ba886c77b8c5979b678c8875cb7689875a6a977a6889a647989a5695869986a47</div>
+<div style='font-family:inherit;letter-spacing:1px'>5ac789757ab889b6a665bab98a87ca366c488cba39db7bc4a779aa564a5a87d3aaa755974c838a67a885b3765ab56ab5</div>
+<div style='font-family:inherit;letter-spacing:1px'>6799bbb4767a556a8895c57d9aa765984444779a6bbc858986955bb779795b79847ca5887565a96b99878b759c59ab89</div>
+<div style='font-family:inherit;letter-spacing:1px'>9aac59ab8cb7994c8dd9c85b98ba88979667b4ab768a7a6b5c6897bb8866b436b846a6ca75866b6a967aa5788b7888a8</div>
+<div style='font-family:inherit;letter-spacing:1px'>99889599b8b9769566b9abb9764b7478477697a8b85674884795485a647cb656c869ba7a759877c9869b577b8a599696</div>
+<div style='font-family:inherit;letter-spacing:1px'>87ba7778ac7644aaaa6b58997ab655a74a5d978ac9c78a57a998b9b559369757abb796c69aa74b478a8c487975a77576</div>
+<div style='font-family:inherit;letter-spacing:1px'>7b7a779da435b66979d65b5b86cdaa994756b7865b9847b779a6856a987b464b876878a965878cacaa9b6468a87ac648</div>
+<div style='font-family:inherit;letter-spacing:1px'>ba78883aa67746996c889969b6896c8b76b466c9558b78b6c5995b486c84ac98aa36a86a58b9879bb8aa6b9b5b555b97</div>
+<div style='font-family:inherit;letter-spacing:1px'>ac6b778c98c777b3b5a859678c54487ab8ccd86ba6595664957968a99b966755a8b86dad8568c865ca6cb77a99b76cd7</div>
+<div style='font-family:inherit;letter-spacing:1px'>a8755b53aac978c95abbac4aba5896e7596258ba979a68994b89a89a6dbac5689b57588658c678664c1a588bdb2b8839</div>
+<div style='font-family:inherit;letter-spacing:1px'>5a8a62b866a79697976c67b3aaad5594bb985b96c6b5765bc7c655546bb9b755ca6b989a887968878877858578ccb8d7</div>
+<div style='font-family:inherit;letter-spacing:1px'>57ca45a7a377b884a8b2a6a8956469699a54957b98c879685aaeca3ca956a888977467863b868c69987b6b5698477a57</div>
+<div style='font-family:inherit;letter-spacing:1px'>d887685bd46396b9674898ba6c66989453998a45b589a468a68558c99567849a8486574a757b886b976636b4a7aa87bb</div>
+<div style='font-family:inherit;letter-spacing:1px'>c64ad6475b796ab7b5378c8a568a6ac3655777967886a5938967c7b9cb6ca679587b6c8559b99949aa57b78a754c59b7</div>
+<div style='font-family:inherit;letter-spacing:1px'>cb6b5c34c8c867c59979848bb74595755c69765757a7ab96ac4c86495959578c5ab59a7a9b588979b8ca5b87bba8ba96</div>
+<div style='font-family:inherit;letter-spacing:1px'>b9977a4b77b9bab9956b78546ab597a736787a694b64a99655b598a959cb699a6b97aa6985c6b579ac7a876b47c667c7</div>
+<div style='font-family:inherit;letter-spacing:1px'>6a4688778b59cd6785aa68ba8674a7aab7ab7b7955a9d89a8489b959989c667676b9c796bca9b97857487bc968bb458b</div>
+<div style='font-family:inherit;letter-spacing:1px'>bb67a9c8884bb66756885d78c97cb784ba996b4596ba6c9c5b6c757656986a8b7674a9499cd76c97ab8c6d7976b3bb56</div>
+<div style='font-family:inherit;letter-spacing:1px'>9985b7d68a999868887679696967777ababb79854b7ca737c4b5668226c6c8777a5989959a5a9c77787b7888b69a9a77</div>
+<div style='font-family:inherit;letter-spacing:1px'>cab4547779892a46ca8477b66867b7ab5596a98aaad85a5d99774955acb7869889687db86969dc8895c5aba3a766a86a</div>
+<div style='font-family:inherit;letter-spacing:1px'>78845b77a9764a45a7696b85b9b886c79b9bbabbbac37eb5755cdeb77769a784da487c9e99ba7a898bccb4396c783886</div>
+<div style='font-family:inherit;letter-spacing:1px'>76b5a6525b8cc76a93aaa7b929c79867cb96557b63996a689a647bc97998a6b96c3b58cbba758ab47c7896986c8d5677</div>
+<div style='font-family:inherit;letter-spacing:1px'>769547c9656689bc76a7457787bb9a6b9c5673aa677dac657642ab8438a56a56288dacb769bd5ba96d87c66a8e59d777</div>
+<div style='font-family:inherit;letter-spacing:1px'>6896a46b76b9a9a5678b4c9565ab8979aa36849c594988776589a885459978a8969ba9468a7ca9596a5a6a9a5ba46bca</div>
+<div style='font-family:inherit;letter-spacing:1px'>8a95bb456b9d68478a9ca95a47a9799468a9caa797adbb98a7a47c7ba98869aab8caaaaa6b7aa79655774ba84b8798b7</div>
+<div style='font-family:inherit;letter-spacing:1px'>69979c39ba688abac69949877a97c99c548dd8a8c97a5b89595a7b4897c9a75788b5c7479678bc868b786c57b64c8598</div>
+<div style='font-family:inherit;letter-spacing:1px'>85a7696596aba649b566c867a58c8b9ca9784a785cd9979a798a8578977779b785a987c695c88b6b8aa79669a5997797</div>
+<div style='font-family:inherit;letter-spacing:1px'>89ca76cb59a85a66a877868caa767894aabccb96c8b9c558474848b7a96476b7a85c747c9d4a5a9698b5a4a69b6a984a</div>
+<div style='font-family:inherit;letter-spacing:1px'>a557679c55996bb667378656988978aac58b99a5bc6b977799bb88aa79dcb8bb7dc6898b56b4cbb9888899aaab97a867</div>
+<div style='font-family:inherit;letter-spacing:1px'>a58d54ba59758b3575d9788676a2a6d588a6785359c76875b789793d464bb888ac3b54697b558b46b7794a85a89b5776</div>
+<div style='font-family:inherit;letter-spacing:1px'>a79ba7596bb598bb975c7abc45c45798cb8977894893c356677958a64a5656aa94b7a6e3a7a8ac7653a7d7a888b75867</div>
+<div style='font-family:inherit;letter-spacing:1px'>57c966b7c7d97587888a66875564a55927bb88eb658bbc47a886ca8a88878cb6b9b65a58596b6c3b4785a885aa8b9a5d</div>
+<div style='font-family:inherit;letter-spacing:1px'>a6caa9e7bb79ac87dc888b9ab6289969aca68763348db6aa8a557b796a38767a6a37d87985966b86b757b94c3689a568</div>
+<div style='font-family:inherit;letter-spacing:1px'>77889794577c964c394b6a85aa458ba69a967c6d65c5766ac5589588a698bb9579468459c48b96a6b98a666657ab9856</div>
+<div style='font-family:inherit;letter-spacing:1px'>b9db5ab89767769a49a7c688676985b877986677a7b5a45bb95a49c76975a9569b44c64b5448a88677ba68d84868a98b</div>
+<div style='font-family:inherit;letter-spacing:1px'>997488b6847babb677bba87698c6849b89565a66b8b8ac766a7739a555a48574579a55ab897668877878ab94b6666c95</div>
+<div style='font-family:inherit;letter-spacing:1px'>765765695a833a696bb85474797b9b79b47bb49aaca9c7ab7b954776b87d69556869c6bb56895bb98657b6765aaab7b5</div>
+<div style='font-family:inherit;letter-spacing:1px'>9755745b59985b64a5794ba69a8bcaa6a844847a9674b5966566b8c4636c957b44bc79a8aabc79a98947977986a39998</div>
+<div style='font-family:inherit;letter-spacing:1px'>ba6898a8a7c95a4ba595ab678469758c49cbb6b5486757a76658bb9659a5769ac99b8768678c579796ba5a7a9a5c8689</div>
+<div style='font-family:inherit;letter-spacing:1px'>a67c5998aaa87975a47b75ca76b9c56666bb97c94898c895a6a68786a8aa669a</div>
+<p><strong>trf_blocks.1.att.W_key.weight</strong> · shape [32, 64] · scale 0.030473</p>
+<div style='font-family:inherit;letter-spacing:1px'>89a13588a689aa879b7596756a86649a46a8a6873c995748a7985a999b878c6d989996c9c87aa689645497856858c8b8</div>
+<div style='font-family:inherit;letter-spacing:1px'>13956ad739a294ba986a54a66589878a8ab2776866caad67889bac5886a79a4966876949b1648587899bcb56b888879a</div>
+<div style='font-family:inherit;letter-spacing:1px'>8aac698575c487c9863aa5d4b6c7ab4bb378ce9c6567d464779aa67597a2667d6b89688b59bb454b7466766895995a68</div>
+<div style='font-family:inherit;letter-spacing:1px'>8585bb7996c6d5a54657d5677ca6bc883969a5b5666a657b655a888aabb7997bab69b48778737b494ad747ba9754bc6d</div>
+<div style='font-family:inherit;letter-spacing:1px'>95d9a78c655965656a677bb64567964a7475779976ab8bd5b4c96ba36a79bab56896bb585bab65aa456568676a4977a7</div>
+<div style='font-family:inherit;letter-spacing:1px'>67a9a69bc984887c977a85b59847b744ba785889586668b77a78693b6844779583955596a9868c999697c5487b6a876b</div>
+<div style='font-family:inherit;letter-spacing:1px'>d87abab566a94889a649ab64678a5784968b5598b747ba963bb7877ba787b5c79b5aa688b8647847c856674958487c56</div>
+<div style='font-family:inherit;letter-spacing:1px'>48a95976855d44576c5ac7a9867a797b98bb766865abab7878468789ba4a6557985c9cb7b56b8865bb5489575a6647ca</div>
+<div style='font-family:inherit;letter-spacing:1px'>9b5aa469a48ab6a9c6b9a5a894a66d87896885b7aa788694b698b7acacaaa77dc659789b9566cba65b8b7a7998b8c7b5</div>
+<div style='font-family:inherit;letter-spacing:1px'>8894a895889c67977d96b766aa986baa4bb5b67c95b9344b94c98896998478c7d6b9a4b9477aa5a7887b7a6478b85b97</div>
+<div style='font-family:inherit;letter-spacing:1px'>eb6958b67baa679956cb99bba9a96367555969456877a6a74bb6cb6ac855756bf6cb87696657a795bab59ba89c53826a</div>
+<div style='font-family:inherit;letter-spacing:1px'>6ac869da8784588dc77dcb9b846bd985a96d6575379689869a66746a7bda67879688656869748665a85a8c791a7a67cd</div>
+<div style='font-family:inherit;letter-spacing:1px'>68476b8ab587a59b55c96ebe756c3c69789798b5bdb6c7aca78848c4896a87a57a9694c85478bb878ac68c9548497896</div>
+<div style='font-family:inherit;letter-spacing:1px'>385856875b79c69aab58ad9b375a9de99aad997b6586875c997d99b446a9b758699597bbd85b9a89a5b779a9b76d4634</div>
+<div style='font-family:inherit;letter-spacing:1px'>697a8867474d7b57ac6486b648a48d6a59c85cba79cb9b8a67b6695a656b9c86a9ba57489b986caba75b396a8c7b75b6</div>
+<div style='font-family:inherit;letter-spacing:1px'>e4794b48bb49795ca36887a7ab6873a978a77b94ab7b7bba66745c6894a987998d75bb8ab77a9c96b98a4a9b988a9a7b</div>
+<div style='font-family:inherit;letter-spacing:1px'>aaba8a898b5a94a7a8b9885bc9877579c588785549aa97bb8866b96653b47b558979a96666458a6866595677858aa766</div>
+<div style='font-family:inherit;letter-spacing:1px'>c6a75a565aa9987664b5b6ab5848a5968666a73b9cc867a7a5bab88875c9c75678899469abb4a84546bac39848994987</div>
+<div style='font-family:inherit;letter-spacing:1px'>b9aba7b89563a6898477b99ac9844598887bbb7956a857a979756696aa99b3a787abb7566956a6676b9679a9859458a9</div>
+<div style='font-family:inherit;letter-spacing:1px'>a85587baa7688549987897a8b4b879cc978babb4ac76556a9994b6966486a5b5ac479859876487a89aa69c57498756aa</div>
+<div style='font-family:inherit;letter-spacing:1px'>6c649c46b4997bc596378a5b35a8abb8996a65babbc746c68887bbbbb9a889a4899a868bc7baa68976c7b78999b4c7d9</div>
+<div style='font-family:inherit;letter-spacing:1px'>5565967699a6866b5a756886a5bb8798</div>
+<p><strong>trf_blocks.1.att.W_value.weight</strong> · shape [32, 64] · scale 0.033607</p>
+<div style='font-family:inherit;letter-spacing:1px'>38cb94ab6a4b545ac978ba6d5c3999a974c48bb65a53959cbb867aa7a786d6773a983683727648a9b56b844995a6d77d</div>
+<div style='font-family:inherit;letter-spacing:1px'>589be355b58a9a99c72a97669c97778cc5d4a8a6885ac7559c8585b5a76b9774b396ba5478ab4ad579b597ca4b9a8a83</div>
+<div style='font-family:inherit;letter-spacing:1px'>3583a565764acd6548c487868bda6b847886b85c75aa849899a5a9558b76ba7467bb9c7b48858896a759468ab69bf648</div>
+<div style='font-family:inherit;letter-spacing:1px'>b7c97574634469bab978a9a9983587b7ab7b799747b8a6598bb9b6a486a6e7aa6a88959566b35a8aa85d657b7ba627a5</div>
+<div style='font-family:inherit;letter-spacing:1px'>768ed76dbbcb769a8457588bbc47c64c736897698995798cc9c8a6a5b4787b647a45b7b7a4b7aa3acb87a56454876585</div>
+<div style='font-family:inherit;letter-spacing:1px'>ba65ca9a856967a68879ac5e394b5a78a5a59489d88b77c7b5b9996bbb3c4b85ab554ccaba5b85dba995576579b8e6a4</div>
+<div style='font-family:inherit;letter-spacing:1px'>2aa6589786c75679e8445774b869d87c44a56b7c767c9dd9c77869a866ac458794a685a84859aa959999c67b59576bc7</div>
+<div style='font-family:inherit;letter-spacing:1px'>68aabd4ab87be445986655639cb3969b468ab8a574c75875bb4a6c87c5a8b4679767c4c6c9464c7bb88b5cb974786577</div>
+<div style='font-family:inherit;letter-spacing:1px'>d79b78cd8c4bc69aa386be787aa547736bb95ca9946654b95ac6437a756868a6acb88c7558b87c86b685876765b56767</div>
+<div style='font-family:inherit;letter-spacing:1px'>757bab46bad6b74ad8485b5739854ac8749ee63acd29c796c9da97ddaa2657caab796c8bab96a78a7dc9556886a57b79</div>
+<div style='font-family:inherit;letter-spacing:1px'>5899863a6b358c8c6ab9cbbb688937a8cab6a99b58a7a65668b496a7a7946745b948bb7663bb7b55248a93758de5b8c4</div>
+<div style='font-family:inherit;letter-spacing:1px'>6774854a466baa227a89a6a4aaa76897a6b488786d669c5a96e4b6754877acb87898b9897954c79586ba5379ac54c865</div>
+<div style='font-family:inherit;letter-spacing:1px'>456cd559be4898ba957ba9cac6874c7c69733c9bc79767e78ca6498a83c5ca8ba2b4a76a7827cd7a75d8b67c7ca98585</div>
+<div style='font-family:inherit;letter-spacing:1px'>5c967668576887a45dba84c5b365ad39959b8b8497e46b456798b8b96ab7cbb47845876d7479b967a59cb8a9794c856a</div>
+<div style='font-family:inherit;letter-spacing:1px'>c6c5c847d38995787c5457787c985474a9d878a8566a996a87a577a49b8dda5ad693898ace45ac4938a8c5a55849bab3</div>
+<div style='font-family:inherit;letter-spacing:1px'>b9583d9d89aa7375988666c479a765948a5ca76d967b88b6ab6b85cab876b6548aa678975257b77869ba9a8aa39aaba4</div>
+<div style='font-family:inherit;letter-spacing:1px'>836978788a5979955bb94da87d956839ac9437d6a649cbcb9ca55bbb57a7abb466ba9b5856599b9675a567987ae55876</div>
+<div style='font-family:inherit;letter-spacing:1px'>9b95b97ba5b99754a695b64665b6bdba688447a846d65a95cbb99a3983a5a477bb9aa96a9aac5936e54bcd7a3bb87688</div>
+<div style='font-family:inherit;letter-spacing:1px'>6962da9c8b3bd98879a56a7b6b9b37c757784b688aa6aa8358b97697b4a57bbab5c6a65dabc476b8b489656b893a9c78</div>
+<div style='font-family:inherit;letter-spacing:1px'>54563cc4549596986b8a6a937ab8b76a7c5dcb8cc9a97979b49c4bb9d588b63fcad3b68553696b79477ac967aaa77685</div>
+<div style='font-family:inherit;letter-spacing:1px'>83b9b85a7c87a8d97796db7c97376aba7b5b578d7958a45b5da8865b598a94497acbd48dac876bcbb7baa8c8bb4bc586</div>
+<div style='font-family:inherit;letter-spacing:1px'>ba477898a85875ecba9a67b4c55568ab</div>
+<p><strong>trf_blocks.1.att.out_proj.weight</strong> · shape [64, 64] · scale 0.033135</p>
+<div style='font-family:inherit;letter-spacing:1px'>8c74aba568b767b5a85a5556a988a797585aaaa4c97aa597baa7b657c663c6ba49565ab587975aaa77aa6ab7b5a9587a</div>
+<div style='font-family:inherit;letter-spacing:1px'>78b7778a4495499ae99c6b9566a8a4bb6b66547c85b58b5b766748da468c5877d8776aa767aacad87ac85399ab577a5a</div>
+<div style='font-family:inherit;letter-spacing:1px'>b359a8e9755993c89ca769dda55bc7bd4766b748abba97a86983864a5685a6ab67ab7b497a8877766d6b89e66a9ac93b</div>
+<div style='font-family:inherit;letter-spacing:1px'>de76d9b746b89374568b18274577694998bc5697a5a456d8787d4997bc37a4786d576aa8aa966873a6968b499aba5c76</div>
+<div style='font-family:inherit;letter-spacing:1px'>6d874aab4a8a5bb8866989477b743b566855cba7a69cb7b6796987ba779479cc955ca589a9ca7657abba94f57c6c66c5</div>
+<div style='font-family:inherit;letter-spacing:1px'>8897795c57852a7a7864da4536765795dbcc5b9da74659535ab57c74a6948596997adaab6749735ba5c459a6a6888c6b</div>
+<div style='font-family:inherit;letter-spacing:1px'>4946a67c8c497bb6655ba54c8697aa57c6a9a787d893e78b79bca8a5794cb5d9b8777485a57674a779c97789cc898bab</div>
+<div style='font-family:inherit;letter-spacing:1px'>a8c877c48a55886766aa3d7bb379d84a6e48793878766a848b96b986688a8943a8653454c7d78a9775c545c2b948a47a</div>
+<div style='font-family:inherit;letter-spacing:1px'>7b7bbc885a879836c8477868558a5888c6b9766b54b536bbca4a9bba46566a64b869683cadc76588755345583ab68953</div>
+<div style='font-family:inherit;letter-spacing:1px'>3957699566a3898ba87ac7b96948a9776c7b47985a5c7b986973a48568b6797a5b48bdaa7b686a4679289666889b4c5a</div>
+<div style='font-family:inherit;letter-spacing:1px'>63aa748aab6b846c5c7cb6ac7b5d9b8484cb6b3646863c797a78777b4675d994c444d7e7c99b83d998c886d96975cd7d</div>
+<div style='font-family:inherit;letter-spacing:1px'>acb6dbaa677a9a8898777c4a6553a68754bb54a477dbc4ca86cb68676aa865d6b74857988a986ccb666666b7d9a56bb5</div>
+<div style='font-family:inherit;letter-spacing:1px'>659c969aa5a7aaa99b455aa868898a935773daab393a7c473793787b4a57cd28c6865c7badbb69a729836363b5b7d38b</div>
+<div style='font-family:inherit;letter-spacing:1px'>4f768c5c8c7b3a25d54ac6623edb644965899b47d6b5a4c9579a9cd88686b78b3a549c6aa48a4a976769a5666aba8597</div>
+<div style='font-family:inherit;letter-spacing:1px'>c736596baab7c5a66c8b67b36a55559437a4574a97689b23c526878599739944468aaaba594a744a9939696b66744a5b</div>
+<div style='font-family:inherit;letter-spacing:1px'>7a969b6a6877da89c88a9aa6697b8746b7844bd79d778bb957b8b7d56394a68dd5ba6995379747365ba835757696aa6a</div>
+<div style='font-family:inherit;letter-spacing:1px'>d77ab6888a9b86cb69db595bb869a8bc93c9785ac8a7cbac6c5ab89a475bd6874a98884c593986567877a9867aa24592</div>
+<div style='font-family:inherit;letter-spacing:1px'>9aaa66857d9ca43694a37744764ba748bc5866ba894a88a38568793bc4b68a77a9a7a937c554c667b95bb7b689456797</div>
+<div style='font-family:inherit;letter-spacing:1px'>b67ca7cca98796daaaaa7ab9994c7acb64898ab5488448d687b7c89996a98bab675569b459c8699959c5b786875a6b8c</div>
+<div style='font-family:inherit;letter-spacing:1px'>556935b577b53b648946d5c69569b4a46ca68a895a88569cc64868a456d84ca65a77485c7b587733756ab8d6a6e55586</div>
+<div style='font-family:inherit;letter-spacing:1px'>5c8648899686475a56759a4b75e8c95656bb777a6c79779784b74b2eab483b76c94a5368c6a3b4aab8db5abea93b77c5</div>
+<div style='font-family:inherit;letter-spacing:1px'>89a8aa5ca7db8ab7a749d5a97cb9a5a866ba77484c639883c877a98cc96893a748966a7a4a695a568784988545766783</div>
+<div style='font-family:inherit;letter-spacing:1px'>89a8aa275684c98bc75cd998995784a5a3b67b76b748b7ca6684a7bae9a787c9c4cbbb9b5dcb9aa47aa96ab59469c5ac</div>
+<div style='font-family:inherit;letter-spacing:1px'>d5bb9695a7996bbd565dac5c4d9aa9859358654cb947b5787593779ac95c87b6a36a58a896d587ad8dcbb6c48bba87f9</div>
+<div style='font-family:inherit;letter-spacing:1px'>9866777aa5785bba35a4aa595438b7e65f67877986d9aca7ca996b95696695889ca6995a78886a686a49975736ca867a</div>
+<div style='font-family:inherit;letter-spacing:1px'>ad71dbd7799d667723d6853a966769de3a45466686c49567d775796778d87a9265a57984d6ac86896699c9a8b4a4a8dc</div>
+<div style='font-family:inherit;letter-spacing:1px'>b73999a88bab6aa938948ba588c999c63b96cb665776ab24dcb795ab78675748b5be29c6a8b3a7e78bb847c7b639847b</div>
+<div style='font-family:inherit;letter-spacing:1px'>78b6bb87855887668ab579a87758dc4bb997c6865ca7b98468aa579957755a7985977938a8c6858d7cd848da9b9d9588</div>
+<div style='font-family:inherit;letter-spacing:1px'>7b747685947588ef8ad96588792b9cac7d6b6775548596c79a79a7646766696c995b6926a8c4576d594835b986cc8558</div>
+<div style='font-family:inherit;letter-spacing:1px'>777749957979b6674ba96983664655a9736aba79b37487ad9c998cbdc86cb5baab986566a7982a6697b5758a44c548a8</div>
+<div style='font-family:inherit;letter-spacing:1px'>7d788444749358bc5b9955688bc8a4758bbb848ac866595b49638c578c9634748655693a9ab8bb8667698c8654d85aab</div>
+<div style='font-family:inherit;letter-spacing:1px'>c629b9a4a7b6b8eaadc8a4b54bc7cb9a839565958684c4c777bbaa78d66c84a99b9a878a99b3c6885ab46b6c88ac6496</div>
+<div style='font-family:inherit;letter-spacing:1px'>aa849cc4468a6a48e758996d7a5cb54483a9b8c46795cbdb7d897b9b9a5985da69595986a5cacab6a69ac5c87847888a</div>
+<div style='font-family:inherit;letter-spacing:1px'>c56a5673ca54928756ed35659657cadc6b6a7959c969bccc977abaa78ba86596b9449966795c66848797b56ba6776856</div>
+<div style='font-family:inherit;letter-spacing:1px'>a87646495a8689c9a787977965a57b987c3b999894b54b568753e77668d57753785b69a883d4c669a667758ab97898c6</div>
+<div style='font-family:inherit;letter-spacing:1px'>ab8cb59c495c8557c546a8756d54488b454955874479699c9d8b5984997b5645a899a99596888a7564579c396bb5a667</div>
+<div style='font-family:inherit;letter-spacing:1px'>a8678a8a58c9b7db7cafb897bca66489a4c4cbc8b84b598763742a8ba364664b6655a786c5a957487abc5bb56b897987</div>
+<div style='font-family:inherit;letter-spacing:1px'>87a853c9a89797bc75e859c9bb579b9b6e99a9ba5a756c966ca798a778b7999ac873c5785938338a5876c56b97957c56</div>
+<div style='font-family:inherit;letter-spacing:1px'>aa5ba6c69ba4aab795a67b4bd59bb85a7a955ab555b5da5acca59787ab7c5598a8b688a98b78b37449b4c59ac58967bb</div>
+<div style='font-family:inherit;letter-spacing:1px'>7577595a89a98a988a768a7978a68499ac75a7d5a4767674cd9c94a8c569db787aa699d5785b748a985bab86bc989595</div>
+<div style='font-family:inherit;letter-spacing:1px'>9968653569b86614ca258e99a7e28a48a3a4758ab958795784b67d7ce897a77a8e69ccb57d993b7567366a5866c856a5</div>
+<div style='font-family:inherit;letter-spacing:1px'>86acb357974ba437a7ba7a85a99967834aba68acb6a558967679aa77ca7578c468caba5797aca9b6d68b8b78aa9989d9</div>
+<div style='font-family:inherit;letter-spacing:1px'>9465a89a9948836583ca546abb44996865974a66a395b846ab46a8779ca73279</div>
+<p><strong>trf_blocks.1.att.q_norm.scale</strong> · shape [32] · scale 0.174735</p>
+<div style='font-family:inherit;letter-spacing:1px'>ffeffffeeeeeeeeeffffefeeeeeeeeee</div>
+<p><strong>trf_blocks.1.att.k_norm.scale</strong> · shape [32] · scale 0.174206</p>
+<div style='font-family:inherit;letter-spacing:1px'>efefeefeeeeeeeeefefffffeeeeeeeee</div>
+<p><strong>trf_blocks.1.ff.fc1.weight</strong> · shape [128, 64] · scale 0.041595</p>
+<div style='font-family:inherit;letter-spacing:1px'>6565b76994669a579689588aac98bb9566b8ba6bc7676a896a578c787756adb58538784687a7997cd96a9a8bd86b47bb</div>
+<div style='font-family:inherit;letter-spacing:1px'>a7796369c5a7aa89a67566b85ca599887577788ab46588c898788bad6a563786c58aac777b75796875baa5a595657957</div>
+<div style='font-family:inherit;letter-spacing:1px'>89855b6656666ccc587c8b9ab76789aaa984784aa6a99779a7a89466787a3c79849aca89939a6574856d49c88b858898</div>
+<div style='font-family:inherit;letter-spacing:1px'>b65859795b89958684b79bca757ca968a6668695987a99d6646b9a76b7ab5a65b4bbb859a956788a99657b98986a8cc5</div>
+<div style='font-family:inherit;letter-spacing:1px'>773ac98aa9664368a66a536999a88597a974a9965b8754a4896a87dca66aa884367aac9696a599d7679b78786c8c4aaa</div>
+<div style='font-family:inherit;letter-spacing:1px'>a8b68b789655865a8845a58ca8ab89a5a9ab7a99677544b687c89736997949c987b9684b6675b846854aba8b7c868879</div>
+<div style='font-family:inherit;letter-spacing:1px'>3cb5a7ab4c478baaa84a5669a7aca6c99ab964897576556497668459999a94888587a786c89487a69388668dc87b9878</div>
+<div style='font-family:inherit;letter-spacing:1px'>c5645a9a7837559988a7a756a97b5b7576a967bb5c47c57a9985bb978879a78bce9888a56487c87b6a4aac5969bb956c</div>
+<div style='font-family:inherit;letter-spacing:1px'>746a59c6b99966939388838899b69b8976b676858b3a7857a85633687989867853797a8b64a936ba6a7d4a677bab598b</div>
+<div style='font-family:inherit;letter-spacing:1px'>63b798977b8568ab68856aa4ba8ba79bc78a783576a997a7b8576989b67d56b996d977a799348366a4ab859c8b588777</div>
+<div style='font-family:inherit;letter-spacing:1px'>8b9956867ab95a74bab67a4865bbaa789abbba45a5797a4bb87b777357799866968c997b5a8abbaabac955ac7b8ca596</div>
+<div style='font-family:inherit;letter-spacing:1px'>b9977aa9995957b9b59688aa8b59d6797859bc9aaa86979caadca95a689879bcb46467b5b45b6659588a5798c5797746</div>
+<div style='font-family:inherit;letter-spacing:1px'>693a863778a879874948a8999cdd768aa777b9a36a46797aba7479cd67aa7c6b79585c4a79b95a68587c984b98a894ab</div>
+<div style='font-family:inherit;letter-spacing:1px'>d9b378b7aa75499d764455bdb968b76b866ab694785c8c6d5849569769bab78a795788768eab6467b73688bd6b47b696</div>
+<div style='font-family:inherit;letter-spacing:1px'>9b675699ac96a59a9a86386ab7aa7998877a85b8b868497adc84547ca879857c69875a64b9635b79c597c9577a8b7c79</div>
+<div style='font-family:inherit;letter-spacing:1px'>8463859698aaa74448b7949d85a6857a89b8ab6bcb76a799848bc977d9479458976498d8c6885a9bc799767c96bcb798</div>
+<div style='font-family:inherit;letter-spacing:1px'>99a8397b7764999da8589896b949a89796b7caa5c9546969874bb588687b6489788b7997a9876a499c68b95677678948</div>
+<div style='font-family:inherit;letter-spacing:1px'>997967a49a75abab667aa9ac77aaa97ab3c6775897865cc9778baa79b8ab48c89599849c8a9d949a99c789588c779755</div>
+<div style='font-family:inherit;letter-spacing:1px'>8a497c4a9664788c899aabaca8598776767586698a89a649576957c8668d679678979949a68b7a9c668856b9ab7556c8</div>
+<div style='font-family:inherit;letter-spacing:1px'>69987ac67999686c599589c7987bcb766a8699a7a949857ab3675b8ca65988aa958686aaacc4a657978a474878ac5c8a</div>
+<div style='font-family:inherit;letter-spacing:1px'>986688785a7a6cb686c9aa787754b7a59669574c7955a4a547dca854b7576b8575559a79b8759a8787aaab9848875a84</div>
+<div style='font-family:inherit;letter-spacing:1px'>c473bc6b56867c86a5b8a6a3b7899c67a89c97a886786a4768665689c98b7a969568a6d55b8887a99c9565bc55757bb6</div>
+<div style='font-family:inherit;letter-spacing:1px'>449bb8a5996b7b76a99974aa97b7976968846c9597b67475878997876a68a6bab78664888c67998aac85b67a7898696a</div>
+<div style='font-family:inherit;letter-spacing:1px'>9c975b89acab87c88a77546c579ab598878b8c8898b7688b75a88668bab9898579b84568ab5873b78c8483a999b5a8ab</div>
+<div style='font-family:inherit;letter-spacing:1px'>c86667659889caa6a85a997a79b958b86a4b9a69964a5599856b46c6b788999877856c7784736b9686b89778889b5557</div>
+<div style='font-family:inherit;letter-spacing:1px'>c99995a674856686838687c9995785789459a897a7737a889779b67a755b527aba6ccb97b6b6a6a97b6b4779777bb564</div>
+<div style='font-family:inherit;letter-spacing:1px'>97cc36667bb9795a7a855477c668b66a4bab786ba8a978a9979878b76c95756aac87988748a4a62786c38899c8678695</div>
+<div style='font-family:inherit;letter-spacing:1px'>7c688738b498c778b9a6a9a9587c4596b9995dbcc6a9ab5b6488798a8a8a7a87d786799567439c5a5488a666b869a87b</div>
+<div style='font-family:inherit;letter-spacing:1px'>99aabbb888a6587595ba5a56679945cc79b76b897c6a55b9b7a869997b695358c7885b7768973c59c6d8b75a8caba27b</div>
+<div style='font-family:inherit;letter-spacing:1px'>b8897847c99857495a877b6d8cb6746497669d6368b6579b93ab77879cbc66a797b5699a89599486a3a4768469988a99</div>
+<div style='font-family:inherit;letter-spacing:1px'>49477b8564b548d5986799a8a4bb6a9883cba89978a88966a44579a77889a87b58498a9973aa65767998597b76ac665a</div>
+<div style='font-family:inherit;letter-spacing:1px'>b9a869b768ab584679636c77766a967968a9ba9677b59a7ca689b9a8c579a7bca6ba6a678a687868b5558a7bab87a358</div>
+<div style='font-family:inherit;letter-spacing:1px'>a7576748954979787996a46aaaac77c8a7abb9568644945b959576c79bb7bc78aaa679764aa568578757586785c8887a</div>
+<div style='font-family:inherit;letter-spacing:1px'>65c96356bd687a9ba55779c85a9aa8ab75a838b8b6ab4b9a5a589856ca96799b9a9aa664b9a88887785668675579aa49</div>
+<div style='font-family:inherit;letter-spacing:1px'>8a5898b76a77a9588ab6a48884c7456575dababa489c7b668654777d98536a796a6866b98bbb86994576885875bdb556</div>
+<div style='font-family:inherit;letter-spacing:1px'>9a5887a37d7a56988a568778687986b889e7ca98a8c588578b86c649735a8659aba87a1a979968a956499745597a4398</div>
+<div style='font-family:inherit;letter-spacing:1px'>8788aca7b6b86a6876a96549688ba47b96c75a68a495ca687ab6759a8c754896a74b68babbca994758478685bcd99a65</div>
+<div style='font-family:inherit;letter-spacing:1px'>78b9aaa55b5987d8bb56986aa666ab8689b96a7a8678999a7956b947c67aa44bb7c8688aa8478989799988ab877989a6</div>
+<div style='font-family:inherit;letter-spacing:1px'>97786886d7a69c66685884b89cb5667566b847b98b543495a6a486787b7879558538988ac38685b7c69d9cca66996695</div>
+<div style='font-family:inherit;letter-spacing:1px'>766868aa857a9457885579cb656ada8776a65b845b875c56867664676ca676a5778b8c8787498666a9846876b68a7766</div>
+<div style='font-family:inherit;letter-spacing:1px'>694a5b857494677885a9975848a5bb7986788756675685576876757a86aa674a7a7b89977777797ba89845a6786c966a</div>
+<div style='font-family:inherit;letter-spacing:1px'>74b7b99457a548269848688c786967b79c697d475bc8c55bb7579b89879a8688a9737678c795d86ac98965a8799875d8</div>
+<div style='font-family:inherit;letter-spacing:1px'>6797a7468ba5577b987a789b9997888564ab8e98bca88a4869a68776597bab85767546a5b75896c5838997ab5ba47993</div>
+<div style='font-family:inherit;letter-spacing:1px'>77b6a85d578a98736bac7aa49876887a65859c86aaa498589bbc89a9c79937aab86678aa5a7d766cbc83787d7787c899</div>
+<div style='font-family:inherit;letter-spacing:1px'>abb57bb66444a8668888a99c8a6a7a886ba699899295776a84777a79457ac6894998a697bc776767599c49496dbb65aa</div>
+<div style='font-family:inherit;letter-spacing:1px'>749a569845b756d99545b65777a5c99a987dc86b86d588a7bb4d6d68d879a57a9687778aa9955b6b958779b95a8a6798</div>
+<div style='font-family:inherit;letter-spacing:1px'>8b9b8a595a5a848dac78bb8886489a898c8b86c95696b7789b7958796bb655396476b8b7967796b8757bad5698855889</div>
+<div style='font-family:inherit;letter-spacing:1px'>96764cbb8995678678889b78ab6ca7b958b6b95676ab98896a96ac7836599ac879abb796a4cd778a9bc89b7b55577689</div>
+<div style='font-family:inherit;letter-spacing:1px'>69a57bb596884cab7b586b64888668655a88688a7b7ca8854856a8ca87b998879aa537898a8957a8ba8a459569c8c988</div>
+<div style='font-family:inherit;letter-spacing:1px'>66ac87c6357948787a5966977c896768959aba787687985969c996456a8885d6a6944a95c69b7a867785657bd6499a46</div>
+<div style='font-family:inherit;letter-spacing:1px'>ba579c49978b667dc78c868a9557a8d894aa8998abb77749499448ad7d56b96879bb577ab8979796b88bb856886aa55b</div>
+<div style='font-family:inherit;letter-spacing:1px'>a95945b69b6c67686866b877bc854796b8598b9abab6a47aa7ac565ab8d784aaa7898485c9984586577895c97879aa66</div>
+<div style='font-family:inherit;letter-spacing:1px'>984686989ca9688b868676957ba6b555c9a85854687866b7ac6686c8c88b8c777b4cb8976b998cbb76ba7677989b78b9</div>
+<div style='font-family:inherit;letter-spacing:1px'>c4a7baa67987569b7a4459988c97aa8ca7874889a9b579ba67b8668a79cca6a9998b63556865756b778867767999788d</div>
+<div style='font-family:inherit;letter-spacing:1px'>b83c8466abc88b79785238c98889848444b84ca7597488b59755566a989abe66997578a776bc786aa79b89859ce468b3</div>
+<div style='font-family:inherit;letter-spacing:1px'>655359cb56668a36a69b777b86569e659648d5539ad67497a76776a8a669477297869c888c484465b9745bad6598cd77</div>
+<div style='font-family:inherit;letter-spacing:1px'>b884ababb89b886b9b753ba58a78b75d7944888445796b66aba7896b97679cb397669a9477aa969587954474b8ca637b</div>
+<div style='font-family:inherit;letter-spacing:1px'>56b98a699cca8889ba85785a799ca74b75359b586665747ba56e8587888597c494b3a646a978563738a99a98a976cb69</div>
+<div style='font-family:inherit;letter-spacing:1px'>777b6b4996a96997768748a5b797aa77c97bc687aa8b9386888484c78a5668a7b488a689c57874daa777aa7ba9985dd6</div>
+<div style='font-family:inherit;letter-spacing:1px'>7785aa86a659a94885655a7858b7996769979da78864589cabb77866889ca78e9458578478cca578697877ab4a5d4676</div>
+<div style='font-family:inherit;letter-spacing:1px'>76a89957b8655caa8cb799aa886968898486ca987b8b7898679ba588769a6754567a76468aa5855b89a57a777aa87768</div>
+<div style='font-family:inherit;letter-spacing:1px'>aa5b75968b7688bb597b44a97ac8a667948a9a6a7596886bbc8a93ba7b8b7497a88a88765985b44d9b876b869c7d7b68</div>
+<div style='font-family:inherit;letter-spacing:1px'>aaa79b7b964a6a88669d98759a5b6a98ab9757b9ab9845696597855985654698857497aba9389c7b759b89cb56996a79</div>
+<div style='font-family:inherit;letter-spacing:1px'>99889c6bac7768966879679cd47858798ba88a4aa77465d97647866c986c588b75c9a375b89895768898a7a95bc99797</div>
+<div style='font-family:inherit;letter-spacing:1px'>9a94ab84757b63b8c64a78b8a6862db7966788787a77885936b579b697759b97ab85aa75579b54a967a5764585989795</div>
+<div style='font-family:inherit;letter-spacing:1px'>aabbb99487978396a55b9a5598b8788746879898aa7b9c784aac8777bc475a8976b977c9bba3b868899b77b764b5a367</div>
+<div style='font-family:inherit;letter-spacing:1px'>76498864b7b8779b8abb5a888bed99a8a69668b6a569647a88b578c4b877ab78bb8869b5857b9b55888a9b7ac9668687</div>
+<div style='font-family:inherit;letter-spacing:1px'>997aaa79b898597a89a656a994768a46878acb9b565a8bc96a68b94b78496999839378646465837a965898baa898d596</div>
+<div style='font-family:inherit;letter-spacing:1px'>868a73d8bacab83499a35ab346a6b9b77c5749ba9a9a886598c79ba9ba459c799578c76b845963858878a7a887b49788</div>
+<div style='font-family:inherit;letter-spacing:1px'>99d7a9aa85757a9a35ad9699a8896cb9596b79669e969698abb85b6b857b8789daa9975699877687b974776a59ca945c</div>
+<div style='font-family:inherit;letter-spacing:1px'>5a689b5a844598c5a89ab8982c685a74856a7c58a9abb879369bab77a8498a768b9544846995957a5c837a99778b7b86</div>
+<div style='font-family:inherit;letter-spacing:1px'>8a8b8579cad8978b7c84557d89789a7986a99b98b8a677ac7998bb887c69878b89a7667968898a39b8aaa98a686c6679</div>
+<div style='font-family:inherit;letter-spacing:1px'>7873965b7d49bd897979aa9aa56b9b9aa4dcb85b69aa87bb778c9a43449786ba7599b86564985a8ad89b737a78aa6598</div>
+<div style='font-family:inherit;letter-spacing:1px'>9498be877697a75cc9c79a99857a5a53c8a6a5649bb88574b973248989ba46a6799a6ca8b78466b678885aab9496ac66</div>
+<div style='font-family:inherit;letter-spacing:1px'>ba5c6b897586999975b6965a686a47bac8557b8a677c7a86985a9acdb56a9844a599aca5c49b6866868955786bb79995</div>
+<div style='font-family:inherit;letter-spacing:1px'>a5939db88778a4b9867778cb966aa88678985885b8ab5678a6355599b47a69655978a4c898858b9a7a34a59acbb9bb69</div>
+<div style='font-family:inherit;letter-spacing:1px'>c96579aab8a9598a565659a99546849a97a84a87b6648c6b9a8c8b77994a7654b578aab4ca5878acb68776dbc7c77678</div>
+<div style='font-family:inherit;letter-spacing:1px'>67b9b7ba8e6a6784785797896b7b7a5a74ac8985a8aaa778a9676699b7cab3a578aa76a8886aaaa8c9784aa8a75787b8</div>
+<div style='font-family:inherit;letter-spacing:1px'>656485b9b84778b9476788763ba98ca98963789c94a5996777cac556b685595b9a789bb7baac999b5663753bd8775786</div>
+<div style='font-family:inherit;letter-spacing:1px'>66bab862465a48578556579b66867774aa487986c96765c5b69b7a9b586a89ca98a5bc8686ab883667a668a7896a6756</div>
+<div style='font-family:inherit;letter-spacing:1px'>a648a784767974998968a57caaa666a895b5dba5c7a68a5b5a879adb69a7c79a598636ac6b88b8b5698a64b49798c867</div>
+<div style='font-family:inherit;letter-spacing:1px'>77aca58974a37cb6ba9c8a697b7947b977b699bb7b5cbb7e67b988786e687bd795387a9a4c6769bb94bb65a57863748b</div>
+<div style='font-family:inherit;letter-spacing:1px'>baabaca5996689689baab45a6968b8aba5c699a7767666a944c887a8b7686576a77b9b9579769a47659687977baa47ba</div>
+<div style='font-family:inherit;letter-spacing:1px'>c65577c578748889d56664ce8c79ba9855aaaaa86a4aaa898654ab6aba9c738b8b9ab765687795b8975569aa9ab68aa7</div>
+<div style='font-family:inherit;letter-spacing:1px'>b76ba6a796986ab9c646a65caabc847a789795a57d8b57a9579675cca96778878798459979a3786577698b7ac9ca749a</div>
+<div style='font-family:inherit;letter-spacing:1px'>5a7c87869b8656797b78468a75bc6998</div>
+<p><strong>trf_blocks.1.ff.fc2.weight</strong> · shape [128, 64] · scale 0.036818</p>
+<div style='font-family:inherit;letter-spacing:1px'>c53a8844ea9a3677c4bd723c8cd985d97598bb579a366645285a787ab7b5cd6267493645abb4b95b59b68bb9abaa6b77</div>
+<div style='font-family:inherit;letter-spacing:1px'>679a6499b6a97628a384549bb589cc8c8a8a9bcd489cbc682b78abc5d78b8a3d776c7ad7a6b55b7ccca7668a88a5a957</div>
+<div style='font-family:inherit;letter-spacing:1px'>b9746a36a5a87ac9579a5caa976969599749b56974698797c8eb6762b5894a955d9488445c94995b7a75863778aaaa84</div>
+<div style='font-family:inherit;letter-spacing:1px'>788c7489a856c9a6cc698b999cd589ccba78a6cc8e7b5877775477ac69a5896c7a89b9ba95965ad57ac674467786636e</div>
+<div style='font-family:inherit;letter-spacing:1px'>aaa77b4b678a7c578898d9aaba96755666c9a66788a5999b9799654a5896458a476cba8c749897568a7549b47489a5aa</div>
+<div style='font-family:inherit;letter-spacing:1px'>53958c8ad6d65d658575dc9bbc66587a8abc66b75a5a99765842896b75a8c76679b485689bd94bb6c658867654bb47c8</div>
+<div style='font-family:inherit;letter-spacing:1px'>a5a49bbc9696b4787ae9a9949658d97aab598b96b557bd67b99b9dc77847a8646aa79785dd66cc59785a799ab986a874</div>
+<div style='font-family:inherit;letter-spacing:1px'>6695a6aaa87c44b66568668788535bb7ac9a83d8695ad8b8863a96aa95a8bc6bb96cc68ca3b596abc64aca49a5ca486e</div>
+<div style='font-family:inherit;letter-spacing:1px'>63a997956578a2a6b43657879877493b5b9c46b4ae739477c89397a85da9649a9987794a84969856ca856aabc568b644</div>
+<div style='font-family:inherit;letter-spacing:1px'>aa7898a6e7babc786a87baa7b5676a7499cab56c7b4bda8474b9a567aa6aa6ba79684b89caa568d8acd95486645827a4</div>
+<div style='font-family:inherit;letter-spacing:1px'>68546967a85a4a897697385a98b66895c75b6885bb97a98cba67377665cadb5a75a9569a676bbb7a98ab955a686cb894</div>
+<div style='font-family:inherit;letter-spacing:1px'>8a8ba8768a89a56aa54aa5b7ac4864856ab738ab3468879a7a8876584955a4979b7994a8a95a586759a9a6b8c8767479</div>
+<div style='font-family:inherit;letter-spacing:1px'>7677b764b67857948aa8885a5d5754876dc4586b5576a8c45b8a5696a6847b97ab93b9739765b9994b686a7978646955</div>
+<div style='font-family:inherit;letter-spacing:1px'>6ab997a7695939b6459967656479aba89685a5b3a58b69b6bd7ba7742467a8e36c4c783b778a5876ac76b9886579a54b</div>
+<div style='font-family:inherit;letter-spacing:1px'>45cac9bbb9456c3b99b98b966599965769543b598a5a7899a559a8855ba5a3c455b5864ca794699acda6eba4ac765ab8</div>
+<div style='font-family:inherit;letter-spacing:1px'>6936a568797c88852a99c6893ac5a4c98468c6579cb96439e889c897b85c8a6b68c697b79c74a668d6a749978977a484</div>
+<div style='font-family:inherit;letter-spacing:1px'>669a5a4975b475bbcaa9c89a738c576966ea97b9b49977889b75485967cc33a78a6da99867a586c7bbdc8aaabcc855cd</div>
+<div style='font-family:inherit;letter-spacing:1px'>76a978956e7953bc5a9473cb978684694c4c8b55b6a588aaa667b568485ba28979643b4578c494747993b6ca968a75a8</div>
+<div style='font-family:inherit;letter-spacing:1px'>ace9979ba57665656997696578a49999ba663cbca888bc8ac978d9978d7955d956b9499aa755db97ab72c6998b46785a</div>
+<div style='font-family:inherit;letter-spacing:1px'>8a4dad46768949a5e8b68aaaaa79659b9835296676d4678ad9ba58aabaa97584b8a5b2885b6aac5aaa345a988ca79c4c</div>
+<div style='font-family:inherit;letter-spacing:1px'>a67c5da673c77787b48c996b7cd795b3b9e89d89566484a6646c9a66db3887945a7c99a858b958488ab6b68b7b8998ac</div>
+<div style='font-family:inherit;letter-spacing:1px'>5bbb44b57855d5cdb775896d898964a9a985774c7975bc8a878dcca65b67ab866c58989c787aa6a8649d88786c86bb59</div>
+<div style='font-family:inherit;letter-spacing:1px'>ab6b7765586eb8a89b8935945cb775b5a7975c94666763a8c7645baa5754b6b867458a7a9648896ba96989644754ab87</div>
+<div style='font-family:inherit;letter-spacing:1px'>974875568a7c99385b98c7ac566b76b8bb97b79658b49a5a579a6799899975746cc345ac785b5693eb57649598994678</div>
+<div style='font-family:inherit;letter-spacing:1px'>758dbc3a84757567d99b536aaa7b66b8a4664886d6677686499494c5cb96c9438abbaa66ba5a643b87a6954a5ca96365</div>
+<div style='font-family:inherit;letter-spacing:1px'>a89677a5ad5b76885635a8bb8b5aa7959cb997888abba49499976a9699696b55b6537a46aa757b466883bacc9945b699</div>
+<div style='font-family:inherit;letter-spacing:1px'>a98cb4d9c668c8a3958b87b66bc77b8ab8377c9759465695666a7966a7b9bcbc7cbb7c8739557875d989b488469c678e</div>
+<div style='font-family:inherit;letter-spacing:1px'>556d989896c85c8b833a98a9398ba45668858aa896caaa9c495b48b5797aab65a65659695a898775669698a74caba879</div>
+<div style='font-family:inherit;letter-spacing:1px'>ac575569873b74766b799c94a444ea678c7a8248c6a8c99846c9877546d547974425adbb83a6a588c86a9d89c6d97656</div>
+<div style='font-family:inherit;letter-spacing:1px'>acd576baa7b7ce88896babb98b5b585bb4466788b868aac6c68b9bd9a5b7695aa95b7b3c688cb8858785695757485c87</div>
+<div style='font-family:inherit;letter-spacing:1px'>6775558ac6556577979877b899dd7687e6cb7d855c645967855a46d8a69ea7568c58cc67c9755669caa8774b774d7569</div>
+<div style='font-family:inherit;letter-spacing:1px'>b8649776c88b79567ca86baaa53b5557658cca5acb896b7a647b8b59869a8987b47266c9bc49cc787496989789a747b9</div>
+<div style='font-family:inherit;letter-spacing:1px'>79b7c8bbb57884d874986a686b77879566a7767a76a4875a74b7a97687a9d79c6a8a75a4a6d995c5cb77696468bc883a</div>
+<div style='font-family:inherit;letter-spacing:1px'>93ab9b6b78ab855abca9796597ab3b4b4689c6b78769a59454b678ba36a7989377a47c7a65787988768abc76bb877d55</div>
+<div style='font-family:inherit;letter-spacing:1px'>95a8b67a364ac767598297b4855488944da9a7d84979ca95b54a8b2d2b847bb9957466b88d7ca57b37588ad999ab6557</div>
+<div style='font-family:inherit;letter-spacing:1px'>59934aaa9676a6896b793466d56ad9da64542678a95994d6a38c457759c64896745776aba78a4687ac7435a6cac79845</div>
+<div style='font-family:inherit;letter-spacing:1px'>75ad79689ba667bc83c9b94b97bb6468aa954a57a36773b976b9746a96689475a47766a3bb8aaa8ab954648ab9aa7aa6</div>
+<div style='font-family:inherit;letter-spacing:1px'>9bb467a57b5c46b48963586ab99c8e58ac767588a8597acbb6ca5ad6477a7c976a3768aaa6d695ba588869886aa5a999</div>
+<div style='font-family:inherit;letter-spacing:1px'>67d887ec857677ba78da5c754695598c8c8599ab84b59ca78cc9c544b75a948798aa797b45e8887b5c56779ac456b94e</div>
+<div style='font-family:inherit;letter-spacing:1px'>7a6c84978554ba9b855a867b775683b97b78b6a97837c8b4897687d76588aa5ab975bda5bd8876866c69a659678c78db</div>
+<div style='font-family:inherit;letter-spacing:1px'>75b8a8589a6683b6aab27c8975784ba94cc98b7b75b9bb98bb699c494668b6c89a7ab779b68c85a96aa75d686544cca5</div>
+<div style='font-family:inherit;letter-spacing:1px'>965a965b547aa6a4689cae675788e9b8b1c96997c9697aa567c69aa63a69899b6a866a5c7a3d3b68247c7b4559a7ab87</div>
+<div style='font-family:inherit;letter-spacing:1px'>769ac664bc76549b76a86656c84b57daa3b7aec99c687a4d3c765ccc496cbb845ca9756b7795668bbdc3ca93843985bb</div>
+<div style='font-family:inherit;letter-spacing:1px'>9d7ac48badbc87cabcb5593a67a747768c8944887868876ab772cbba888ac8997a97aaa56888a89993bbbb549bc8489b</div>
+<div style='font-family:inherit;letter-spacing:1px'>bac878d7b865a7a59a88c7489986a79a6d79896785546a7bc758bcca6278c579b87aa855a3a7444cabb68696826d75cc</div>
+<div style='font-family:inherit;letter-spacing:1px'>b4c4a95598ba99765758889856b95894a55d989b79a8b84b8a8bc69c85a94367d47a4c5769985ac9964764768cada79c</div>
+<div style='font-family:inherit;letter-spacing:1px'>6389a669589b689944e693c8377596d4a699b83d968b634677b987679a647a987a6bbca8b7b887d3765d3d95ba87a59a</div>
+<div style='font-family:inherit;letter-spacing:1px'>68e5b3879b674a786ba57857d6cc97866a6a8847b88936a5687b869a597b4a7a8487d4545e57654a6c584a5665bb5a78</div>
+<div style='font-family:inherit;letter-spacing:1px'>67c9665c68aaa7866a54aa8a8b58b53c78cdb6b569a4798a8b69ac559889ab984aa7976c3a67554b6aa5b6b46b4a7898</div>
+<div style='font-family:inherit;letter-spacing:1px'>676756d799aa7aa9aa75a7972966c34668946477878d9c578d73797855677b49395a778579b9a886a88b6c932cb49aba</div>
+<div style='font-family:inherit;letter-spacing:1px'>a5b87897ba793737875848898778a5b585a987d56caa8b6a865254785a5ab955e36cbc3584c766a789bca4a9664645c7</div>
+<div style='font-family:inherit;letter-spacing:1px'>64679a9d8dcda82b6a7448b969759b4878ba8755789857857aa78636a6b757bbb7b48779ab85689b4a9596497c68778a</div>
+<div style='font-family:inherit;letter-spacing:1px'>798786cc58477ca67a796a885997687b7a77b96b989d77b964e87c577c4894e8bb645868a695b5854775bcb57976b777</div>
+<div style='font-family:inherit;letter-spacing:1px'>5e8a8978e95cbc74796b9b6aa6aaa558aa84a8a9a8585ac47848a376b9a964cb87b9a67c7c7538ac8779484987675897</div>
+<div style='font-family:inherit;letter-spacing:1px'>579543864c7dc749a7a457d69ca8a8667b985b664da854e5d7aa568678aa8a7b9b9898ab5996d8a48a54944c743c5866</div>
+<div style='font-family:inherit;letter-spacing:1px'>877dbba78baab7d67d8b496c9ac83268c69b983c77855595a989ac48a37c95aa757acab785cac7475da7bcaa888cab9a</div>
+<div style='font-family:inherit;letter-spacing:1px'>a6bb9bca9b797d6a58a95c5a587b5448b9994ac45d657bdbb68867c6cb56c6a449bbd87c6d6b5996873aa6ad8ca44a46</div>
+<div style='font-family:inherit;letter-spacing:1px'>67849adb595a97668ab474b97686e6c49b69c8b6647ad9c5695877b49885bb9b8ab69d4b76498883897bcb8958a9add6</div>
+<div style='font-family:inherit;letter-spacing:1px'>b34b9a6878b7276c99ce8657daaba2b6d4d6b665c846945c8a8367a6b86ccc677b9cab6b9baa675b5664a898ab75574b</div>
+<div style='font-family:inherit;letter-spacing:1px'>6a9a56d959549a98b88bcaba6a3756b5735aa7a88d7b8c68a758547a85c8c7b89a4ba8b57b5c78a95b7ba89a78c6cb56</div>
+<div style='font-family:inherit;letter-spacing:1px'>78d59a766956b55a9a4585a476778b8779cc89b57b589c4a8658786766475a689a99689abb98668a7ac56b9b7966466a</div>
+<div style='font-family:inherit;letter-spacing:1px'>bba947b549a78479896846b9b7a7a5399897b688bc3b7d8875785acbc4996b9948643a88babdbdaa35855a5925965bac</div>
+<div style='font-family:inherit;letter-spacing:1px'>425484a96768a9b4ac976ba547848d585aab6779497c7c6694bca6989a48a9bc6855367a676c9b8b4789ca777c24c946</div>
+<div style='font-family:inherit;letter-spacing:1px'>4987d6587ac4a6ba88ac586b57d656a76d679a894aa6aa49b689574bb4895868c9a77a9498a5972aa566586988875c87</div>
+<div style='font-family:inherit;letter-spacing:1px'>777689b7a58a99a5a57abbb66b955ca654a6698555745c95758b587795889b64a964aa687a6a556b8a595598b6a79895</div>
+<div style='font-family:inherit;letter-spacing:1px'>c4b7b9864896626685697648787ab7aa98644a64b979bb646a2a4b8796b469774597575b6a44b998d769766bab5867da</div>
+<div style='font-family:inherit;letter-spacing:1px'>4c84ba9c6c4bb9779478aac564842575889857a8a87e5a7998a669aa5849a8c7b5cd6866a6b66a8c78764ad9a48c8b5b</div>
+<div style='font-family:inherit;letter-spacing:1px'>cbb9368acb6948775a84698a74756875867a79298999879a9a6aaa7a878898d897965aa67686a6778964799aa8c9c977</div>
+<div style='font-family:inherit;letter-spacing:1px'>a79d969bd775ddb92349a9a97cda55c3e86b889c6a277979888b6396e7666a995d69289635ab6ac6debb768976ba5a98</div>
+<div style='font-family:inherit;letter-spacing:1px'>5b8bc62987baa6b95b8a4b399eb5aca877968b74ca85987c6bc464975a59ab995a966abb797897ba499bb8a6b93667a3</div>
+<div style='font-family:inherit;letter-spacing:1px'>6c93ca84d49b97a658a94e456797cb99a8696cb7573648593438dd7c7c698ad4c64755c86a26aab1484a85875a977ab5</div>
+<div style='font-family:inherit;letter-spacing:1px'>677ba86a95aa59a79a6a7a4548a76d99c6b678c8d97877b5a34a49aa9cb64669c969a8856b4836b4757777c8ca4beaa8</div>
+<div style='font-family:inherit;letter-spacing:1px'>b845974dab45abab8459dec47a95ac399a796abe9a6cc755724a9ba78c576497b7646a8aa74577c6757a4baa98766748</div>
+<div style='font-family:inherit;letter-spacing:1px'>8685b99659786b764359964a34869cc7c595a397877bcaa59b3937a689aba8837689769699497ac4c77a858cb676bd9a</div>
+<div style='font-family:inherit;letter-spacing:1px'>ca6a698869c26a58b7b7ba97c898868bc3876cc9b86e6a7b6687bcbea6b77563a94dab747bb849488db66595c6db447a</div>
+<div style='font-family:inherit;letter-spacing:1px'>5a6ca9686c56a76aab8949bd596c649579c5c49b78599a4aaaa4acd355739f697b6c6ab975cecdc5848867887b7aa76e</div>
+<div style='font-family:inherit;letter-spacing:1px'>aa8a9a4c9a7bb9974a767aa8895596572668994aba7dadb8577b85349968469d6ba5985a6966aac89b268a5885839b7d</div>
+<div style='font-family:inherit;letter-spacing:1px'>978ba897595479a8a57eb988885665bc898c6bcb8ca7793ca8398388a6aab77a74753b6ab8568689b7664699a953a4c8</div>
+<div style='font-family:inherit;letter-spacing:1px'>7ec7976cb96869b948868598844a946d5c7988a7dc79bd799e39899975ce4666aebb789647737b69899b875cb3489c3c</div>
+<div style='font-family:inherit;letter-spacing:1px'>59aabb7a56b47aacb45b7844b6685477aa5c856749aa9665469899b77595766b9cab93b68a5cb867b8779b7c5a878a56</div>
+<div style='font-family:inherit;letter-spacing:1px'>88759b79ba59d9cb9bd99dc88d598aa979d9ac8793938c86687ca683c898bcb6727cc7b75bab4e7986bb97acadc584e6</div>
+<div style='font-family:inherit;letter-spacing:1px'>57d2677d89a779b858889643cc996975a4a358e56bb99db7a48a9ca87877abdbbb7566ab56473c5465ba986ab7789c5a</div>
+<div style='font-family:inherit;letter-spacing:1px'>c97b597698a65ba9d66ca3668987858ab5598a897c7b7658a8b48775b96796565484479bb94977bc3a867897c8365a4b</div>
+<div style='font-family:inherit;letter-spacing:1px'>698765a65abba9bd6996bbaaa64ba8b8658b9567589a6765979a48b9b5999ab35b5b8b5a9a6b98a56ca9457a7b868b54</div>
+<div style='font-family:inherit;letter-spacing:1px'>8996c75a497bbba848a6b8896ac97aac8777868a7685b979769a676667aaa7b59b5a7a79558bda954848c9754b73785a</div>
+<div style='font-family:inherit;letter-spacing:1px'>b549b67945ad88b793777b7668338d77</div>
+<p><strong>trf_blocks.1.ff.fc3.weight</strong> · shape [64, 128] · scale 0.033281</p>
+<div style='font-family:inherit;letter-spacing:1px'>8d9a5a7cbb48978677869a98b579a8766a7694869c9ccba975aba64aa7a8799a68a76c9578b54674ac3b97b7896b8ab9</div>
+<div style='font-family:inherit;letter-spacing:1px'>c85b868da598d767779967a4677b7885766855776798b76966a6aa6ba8785c777779887d447ac65cacb77c797b97955a</div>
+<div style='font-family:inherit;letter-spacing:1px'>e8a896689889ba9b89a7c9b8a9965b6c966b7768587b7bb59848c765e78699b775a6a84c9b897a958a67875698858668</div>
+<div style='font-family:inherit;letter-spacing:1px'>a59887b7c9aeab777998555a974a4a897b7a6a776479b8988778768c7a56d37797677baaa765ac4b867a8d9879768b98</div>
+<div style='font-family:inherit;letter-spacing:1px'>5cb89896876977499a6a76a8648768a99aa8877998c978a89b77e88bb69ac989aa8b9cc496ac97a69966943676a67ac6</div>
+<div style='font-family:inherit;letter-spacing:1px'>a8b89592a65578b87668b949ba777895ab8a9b666a6c9786795946d8879598a9659b6899b78aa7b56498965c79b7cba8</div>
+<div style='font-family:inherit;letter-spacing:1px'>37886977557a666a5d3ab8499866c8a6a7b769896895b688956477c944d7986664697a667b5585988748488c95b86698</div>
+<div style='font-family:inherit;letter-spacing:1px'>ba4577c44896a685a97c87585756a8ab587677977a677696989888a67a4989986aa9888a6693b6897bb837b956896687</div>
+<div style='font-family:inherit;letter-spacing:1px'>6a88c9c835885b877848a957857a8aa597b2b777a7ca768768a945a6a3a8b7c7a8b79ba7b386db97d687677abc685688</div>
+<div style='font-family:inherit;letter-spacing:1px'>667a7dc578457787868cb9a6a9586987c687c6a45989585b68bb4678a6c6a66cb4a7cb58a9b936c569a46ab984d487b4</div>
+<div style='font-family:inherit;letter-spacing:1px'>55bc87488699a76978a9a7897c8888b6a6c37bb979dba358a6777d8859aa987a96aba7c954a7c9b76a7bb99589889b85</div>
+<div style='font-family:inherit;letter-spacing:1px'>8aa867677a659876964b6686a86a7777978948a778b7b767aa96a99b9b886555b689bbd9a7769557597998a96556578a</div>
+<div style='font-family:inherit;letter-spacing:1px'>7cba46596956685758c7a7a67959d9995ab868c77a4a6a995b786384975748a49996cb998778799a5677aaa98aa5a898</div>
+<div style='font-family:inherit;letter-spacing:1px'>6985a5acbab879988689ad9a766b8949daa8a998c79889887a99a78759557eaa7a787a7945b797a66c996787b83d666a</div>
+<div style='font-family:inherit;letter-spacing:1px'>87a88b8a996a6586598b6c98579ca37a765aa9c88ca9add8857666aa76b6ba989578ca7879ac68da8bb988a569cba7aa</div>
+<div style='font-family:inherit;letter-spacing:1px'>a5897b7a664c857b9a5578b595c475a68798a67a7b639988abb336b7477957ba75946a877c67439c99a8777b957a4979</div>
+<div style='font-family:inherit;letter-spacing:1px'>5a7b96796c5ab75988b565ea8876abc84956c74a788baba6978bb78b6b4b97c9495cb89698b796878a63c5868a879989</div>
+<div style='font-family:inherit;letter-spacing:1px'>7785a67868c7c6866486857677576547a89583ab67698b98a775ba5c9977bb8877b5789b98b779a589b8867788a88688</div>
+<div style='font-family:inherit;letter-spacing:1px'>7b477694968aecbaa66aa56775b869aaa596545a975b9a7557594768b889cc84b57688b79ca555b9c6555bb67caa9585</div>
+<div style='font-family:inherit;letter-spacing:1px'>69b46766b96bc77557768997a875caa9484b57959b958a4776978669875b595898a58564d475b8536baa7995646a9978</div>
+<div style='font-family:inherit;letter-spacing:1px'>d89b7468ab76ca879ba7c558ab389a7b778a568a87b879868c7a979894998b79b698b86b699a5a3b48a7979549996796</div>
+<div style='font-family:inherit;letter-spacing:1px'>88959a96968aacb576ba5968ac585b657b6c8698ba65b655ba5899c6696b7786a86967a93aa7887b8b69898859596869</div>
+<div style='font-family:inherit;letter-spacing:1px'>668899875b979a4b9a9596b96a99a5aa986b7987ab7aa9695878459887a9c787975897cb95968b8997678968b9a79c74</div>
+<div style='font-family:inherit;letter-spacing:1px'>c68a8aab8498b66ab8b59a8988ab877c398a8749c867ba876567a398a7a77799a489685a7a889b79575666a7c995b798</div>
+<div style='font-family:inherit;letter-spacing:1px'>89b79b48c99988b59666b89a6a9ad785a536799657858797798c25b697976bd56857a7ab6a3a857c46a776bb78b5c98a</div>
+<div style='font-family:inherit;letter-spacing:1px'>9aa9859b8647b99853cc4876685aab89a69697b88678b68b676b65d9758a9556bc899b994755399974697a7578c4caba</div>
+<div style='font-family:inherit;letter-spacing:1px'>595cc39769a8aa97548e38d667398a8789c868948a54a469a9b788b8823685975888476aca454c6aca9c7637bd592a7d</div>
+<div style='font-family:inherit;letter-spacing:1px'>7aa8869587975a67b668979766b578a8a5b56a87779b56a88986968baa6997a986a68465a384da35b56b8c26899759a7</div>
+<div style='font-family:inherit;letter-spacing:1px'>baab7a85a775ac9ab947798546aa498a877586bb99b896b9596846867698999a4aac9d56d38b7b85835ab7885a85d6a7</div>
+<div style='font-family:inherit;letter-spacing:1px'>c5877965977789746256998827686b965b895767575ba9589796599698b879ab68cba999978b8b8749aac76a8d88967a</div>
+<div style='font-family:inherit;letter-spacing:1px'>887c77a7a6aa7a8888a9ab46a895ba7b8d9a7697957698a95486946a5b7778b3a547877a59a9769bb957598898964597</div>
+<div style='font-family:inherit;letter-spacing:1px'>97a865b9957b8b88a77678888979d88b688887954969799b68adb3b7684a8aa965a645a8aa968a75887776c484b9b48b</div>
+<div style='font-family:inherit;letter-spacing:1px'>5756989a3a87a36958c989b49487c88daab86756b96a697b7964d99c696884b78a6898589868d894bc78a9585da67895</div>
+<div style='font-family:inherit;letter-spacing:1px'>8a589b989bea48a79da7b9a883869789c6a8b76c8aba87b7b887aa66a9d685977897d75589bbba867649c84a9489b9c4</div>
+<div style='font-family:inherit;letter-spacing:1px'>997955a979a78a8689d6558867575976ba9589b4888696748968a755a94879657a9c58777d96c667a894a5a7d996c875</div>
+<div style='font-family:inherit;letter-spacing:1px'>8a94b7575a95a6976b9de599888aa7769b86a8c497aac4589bb68595a58a6996a865b944c788cc978cbb885698766a65</div>
+<div style='font-family:inherit;letter-spacing:1px'>66b9ad887897865a879a7388577a468b99c5778a78789689b75c998988b79c669579e7b7a767886693b85878a6656cc7</div>
+<div style='font-family:inherit;letter-spacing:1px'>6b744a66a998b8598acc978b8479366979a58a998688788a665c8a5898865968b5898bdab976ba877896765799b77a79</div>
+<div style='font-family:inherit;letter-spacing:1px'>b38ab87783bb88c6957bac578666c4ab85796ca9469c683a87785988689a96975c6b7649cb85684487b8aa889b678548</div>
+<div style='font-family:inherit;letter-spacing:1px'>39968997868569348887988b9868766aa97b77d6874a658a68b99baac679766b998aa5879637b9b6998a9b599b5b5a76</div>
+<div style='font-family:inherit;letter-spacing:1px'>b99a9599bb83878a9595588989b98b7686686a885877867749746a957a78987b5aa78986ab655ba8957c88ab94a9aba8</div>
+<div style='font-family:inherit;letter-spacing:1px'>b5aa98b97a79ba5a568a77a596988768a676abb64779894a7769968b8689557cb79a4a88a98baa9ab6b6aca997b9884b</div>
+<div style='font-family:inherit;letter-spacing:1px'>b7977b5776799898975ab848bca57aa87a8b69b867897c5999979897b9a868988a88a89a79c499b9a5687568b7578a66</div>
+<div style='font-family:inherit;letter-spacing:1px'>98a7b8589948d6475b4899866bc674864a547796a994a7777597957a5a766988b89a787b76778758577ca77394789697</div>
+<div style='font-family:inherit;letter-spacing:1px'>69688a878659b7996ca869d548678bca7ab6b6c88b789a886a868a87a78982b587a7c949dab68aa599c2a69ba9975958</div>
+<div style='font-family:inherit;letter-spacing:1px'>a8b56b5987ca49899457a77978978996ba759c7878689b7999547998a7798ca77979678bb8aab6b8aac7d95675c8b886</div>
+<div style='font-family:inherit;letter-spacing:1px'>4b9689599676a7689d6675688659a8d3b4967a973bb6a59aa7a7a67977a6b87976a797a675a84689859a8a367999543a</div>
+<div style='font-family:inherit;letter-spacing:1px'>9b788a778874686aa6c798777a958988b66674c5968559a8b5797c89a256679667959a27c57a6649cd687a5545aa77cb</div>
+<div style='font-family:inherit;letter-spacing:1px'>66487cba769974a6a878898a5caa56aab9a8a8aa8a4a886aa4699bb69975ba8c5697c29b848a8ab5757d99846997b787</div>
+<div style='font-family:inherit;letter-spacing:1px'>45994a8c896889886b7ba7a8a7a8c59b8d9c9588ab796785a98ba6a699978a967aca7786977bb6a2768a567a9cb54997</div>
+<div style='font-family:inherit;letter-spacing:1px'>98857a994a784689778889ad978ca7a9a958b77ab558d885a59b88b975b787777899b7769a569b597bb9aa96a863b8a9</div>
+<div style='font-family:inherit;letter-spacing:1px'>8888c9796bb6aa8447ac3d9988874b64daa7994879d5496789857acc99665a7b8754777966aaa455d6695a467db57b99</div>
+<div style='font-family:inherit;letter-spacing:1px'>6585879847885479868c68a77ab9638a4ac5a886b8a42578779a5c8689c8869b8798a789a577ba55989bb976b97a59a7</div>
+<div style='font-family:inherit;letter-spacing:1px'>8bc99a7374a7b738e96c6d85768bb578667689976b7585465abca9788695a4aa5bca5577a8ad6656ba689a9b567a9668</div>
+<div style='font-family:inherit;letter-spacing:1px'>c5b66ca597a887749f84c97a8a5a998a99b74a9ac7aaaa59b998776798bb894a9abaa898a857586467c9c8989658874b</div>
+<div style='font-family:inherit;letter-spacing:1px'>7a89558779c68777788ad6ca59754b58b7696798884945674a87a84456976b877c879868977b68879a87aa499c9c4aa8</div>
+<div style='font-family:inherit;letter-spacing:1px'>8bb48b57c95759867935868b546a77d8a8b99aa8b79d38bb7a8665bb6a699bba7979ab8683488bbb993c7b88c8a7b6a6</div>
+<div style='font-family:inherit;letter-spacing:1px'>678b98789b8bba97875a9ab966a79877657588458b59b45886a665c874aba3899bb77a839878277b989a6ab989c698b7</div>
+<div style='font-family:inherit;letter-spacing:1px'>699888b4b5685684689968bac678a7c59a855858ba88c447c9ce9db788a96a9a93679a69a5b76a5b69cb7b97aa87b7ac</div>
+<div style='font-family:inherit;letter-spacing:1px'>6ac6b957756989a5aa98bb6c4baa67b7a6756557886576ba7ab1b7287ca7776968b9899a976a89c59c45965897bbd496</div>
+<div style='font-family:inherit;letter-spacing:1px'>587687958654e89968566987577559c5a9ada7b965697a789a6669458a58987a458ba78786968bc8abbaa98b5578b98a</div>
+<div style='font-family:inherit;letter-spacing:1px'>974b8a9849a639a88726b7ba76a797b69698956b3787784968886b867789b83687b87667b889a88588a4b5b79578669a</div>
+<div style='font-family:inherit;letter-spacing:1px'>89a856848567b79bb8a4895b88c9445888876a85c4486796787a6e797c99986c99a8a96bd8793a48358b98578685858c</div>
+<div style='font-family:inherit;letter-spacing:1px'>b87a5887b797888a64d696698b95787b99764a9797898589753dca6ab8678aa98b88a7a7a39bc75b888a6c975ac9788a</div>
+<div style='font-family:inherit;letter-spacing:1px'>8a798c66894b7c85889778677a847977b854bb7e78c867b684a877838cc76995aa7ab659758b99797487b67787777977</div>
+<div style='font-family:inherit;letter-spacing:1px'>898679677687a5b64348672c5ac9c895b8b66c7a99bc5a758b8a698766ab83897978996988bb679895b7976da79979aa</div>
+<div style='font-family:inherit;letter-spacing:1px'>a87a96bc895899885b365947b776b5b74aa5a7a8b67797a8a6a78a9853cb5a5c99c6999c8aa94a799969795498ac5576</div>
+<div style='font-family:inherit;letter-spacing:1px'>a7677d97c78a3b876778678aa6c76b95a9b78795677a7b676488489bb696b6b75b987688b33ac447778b9898875a586b</div>
+<div style='font-family:inherit;letter-spacing:1px'>67658887978ac979a64b8a49b685657597568b87ca99aa98a6b55b879a76847ca4bdbac975b8b9b8b7b9ba89796bb889</div>
+<div style='font-family:inherit;letter-spacing:1px'>955889b76388897969867994aa5486a866559695849b74a7a586a66c75aaa7978a979645b7b5a889b7974994a7768bc8</div>
+<div style='font-family:inherit;letter-spacing:1px'>75977c6957abb769aaa9986589799677ba9b78889c885779a8689979a778c778a8897b86a59967b638a8cb7977a767a9</div>
+<div style='font-family:inherit;letter-spacing:1px'>a57a79ca96a5545787a78a9c8cb8755896a65b8a8b686a794a5c9b7d8999955b869967a876698c79a63375c887ca9a88</div>
+<div style='font-family:inherit;letter-spacing:1px'>7a4bbaaa6b9bac78a898a788b57388c69878885968abbb75b95867896779a79986a8ab985a8759996a9495788878b88a</div>
+<div style='font-family:inherit;letter-spacing:1px'>8969969d7687ab657a8857879aa6745865c89a588778859b876c85d876557bcc99aaa4b98b89688b9a6d78a488755779</div>
+<div style='font-family:inherit;letter-spacing:1px'>b65a9a7977ac37a6664cbb687a73a8a76988c6984ac88876598ac79a76694b998a7795a77bbdc999a657a5999a88ab77</div>
+<div style='font-family:inherit;letter-spacing:1px'>8bb4797b576b89b57b3764b7668788a87a99ea757786caa676b676d87977b9d5a6757aa75a77b64258a99793872447b9</div>
+<div style='font-family:inherit;letter-spacing:1px'>a6b998b6b67b5a87967aa3ac777c7a599496967b9993458987bd64b48b875b96b889689a87b6a86b74a9c569b78a8684</div>
+<div style='font-family:inherit;letter-spacing:1px'>9b75798a6a9b9b97b54d7b8a8aa9cab6c77b58b8aca9ad89a84686969a995976b5885b796aa8a7a99b6754c84367a79b</div>
+<div style='font-family:inherit;letter-spacing:1px'>6a89bc4a674d7897659863a788a7b667a488c9558cc78a975aabb998b737577cbb7ab58a987dba996ab5baa967755d97</div>
+<div style='font-family:inherit;letter-spacing:1px'>5a69aa8949878676b8894a7b675cb86a6989a7474ca98b973b8347c99779a786ba68a9a49bb66ac75a84a8788854977b</div>
+<div style='font-family:inherit;letter-spacing:1px'>bbb97977d5578bd79e89bb858868a777988a7587a7b5abc6468d8587a5b765678ca55a778698555a99a6668bb58b4687</div>
+<div style='font-family:inherit;letter-spacing:1px'>b8b894699946b67a8996a93968795b8756967567843b86c77a857a7ba5cb68a7a86977576457448aa4847b8768948b8a</div>
+<div style='font-family:inherit;letter-spacing:1px'>47b5747d69998ba7c89d4a97a6898ba7a9a898966cd7667ba855b5bb766898b69b986994788879673a9777ab47b67bea</div>
+<div style='font-family:inherit;letter-spacing:1px'>779c849ad57aa9875a669b68b99a6597b7a86d6c976c88c6a8c7c73798a58a66787bbbd876994aa87333c49b9b867a75</div>
+<div style='font-family:inherit;letter-spacing:1px'>6b3859b6678975aab5666ad97b777bd4696595dc89599798668697467b86b68a676a8888b697789ab69ab97856859b87</div>
+<div style='font-family:inherit;letter-spacing:1px'>77b7588778966a9b7457a3c9a7589697</div>
+<p><strong>trf_blocks.1.norm1.scale</strong> · shape [64] · scale 0.156500</p>
+<div style='font-family:inherit;letter-spacing:1px'>feffeeefeffeeffeffffffeffffffffffffefffffefffefffffefffffffefeef</div>
+<p><strong>trf_blocks.1.norm2.scale</strong> · shape [64] · scale 0.170004</p>
+<div style='font-family:inherit;letter-spacing:1px'>effffffffffffffffffffffffffffffffffffffeffffffffffffefffffffffff</div>
+<p><strong>final_norm.scale</strong> · shape [64] · scale 0.182303</p>
+<div style='font-family:inherit;letter-spacing:1px'>ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff</div>
+<p><strong>out_head.weight</strong> · shape [256, 64] · scale 0.053961</p>
+<div style='font-family:inherit;letter-spacing:1px'>5ec444ca234dbcb35bc2aad44b54bc32294b967e25bcdec58cc9bb275d9655cd2ed343c9545cdbb25db3bbb44c639b23</div>
+<div style='font-family:inherit;letter-spacing:1px'>2a3a837c36debbb5bbdbdd454c6637cd5eb424aa445ebac24cb4abc44b65ab233b3c848c54ebbec3acdbbc463d7556db</div>
+<div style='font-family:inherit;letter-spacing:1px'>6dc533b9343babd45cb39ab64c55ab15294b658d37cdcea3bbdace465a7447bd5bb454b9345dcae65eb5bac45a53ac42</div>
+<div style='font-family:inherit;letter-spacing:1px'>3a4c537d26ccddd59cdbdd253c7426dd3dd435ca336deab34eb4bcd56b52bc454a2c759c27ebcad5adbada254a7457bd</div>
+<div style='font-family:inherit;letter-spacing:1px'>3cd353da356eccc56db3cab36b54ab23392c858d26ddceb4acbcdb353b7556dd3dc552ca235dcbd34ec5bcb57a65bd42</div>
+<div style='font-family:inherit;letter-spacing:1px'>3a4b658b47acbda5accadc554c7328bb4cd444d9246fbbd44da5bad44b42ce435a2d659b54ecddc3adcbda475d7558bd</div>
+<div style='font-family:inherit;letter-spacing:1px'>2db354db444cbbd26be5cac24855ab32484d646d47baaec3abaaac554a8556dc3ac56babb74cbc34ecedd34275659e78</div>
+<div style='font-family:inherit;letter-spacing:1px'>5d78585fc66e83942b2bbf194ec3649b4ec535b9143bbdb33cd49bb44d46bd643b4d668c57fcccc39cabec454c8537eb</div>
+<div style='font-family:inherit;letter-spacing:1px'>5ed432da554bcab45cb4aab54a749b35183b869e26edddb3bbb9de355c8547bd2cb433d8453cbcb26db5bbb44c55cc24</div>
+<div style='font-family:inherit;letter-spacing:1px'>293a75ab46dedeb4cdbaec445b8647bd5cc555d9544bbbb37bc3bbc26a55ba433a5d857d15fdebb3adcbcd362b7635ac</div>
+<div style='font-family:inherit;letter-spacing:1px'>4cd445b9455eccc16be4cab24d55bd55396d748e47ecddb5abcbcc464b6836de3bc434ea433ecdb56eb3aab56b65ac25</div>
+<div style='font-family:inherit;letter-spacing:1px'>3a3c869c37edbda5accabe474a5647ce3cc522ca455ecba54cb3ada25a459b32383a967c45becda59bacdb441c6636bc</div>
+<div style='font-family:inherit;letter-spacing:1px'>5ed536b8463ebdc24cb5cbb52b44bc545a6d548b56cccbb4cdbbed565b7627ec3cd263c9233cada23cb6cbc26a63ad41</div>
+<div style='font-family:inherit;letter-spacing:1px'>3a5b849e37ebcbc4aab9ed554a8626cc3ed345d9246eaae45eb4aac35d759b253b3b768c35cdacb6aacbcd373c8437db</div>
+<div style='font-family:inherit;letter-spacing:1px'>4cd242b9635cacd45ad4cbc57956bd23295d749c27dbbed2badbcb554b6557ed2ec223ba245babe26ac4add45b42aa22</div>
+<div style='font-family:inherit;letter-spacing:1px'>3a4d868b47ebdaa48dbccb355c6656cd2eb535ca553dcbd56cb4abc25a55bc433a4d968b55dcaeb4acb9cd243b7556ba</div>
+<div style='font-family:inherit;letter-spacing:1px'>5dc321aa435dabe54bd4aad54b52ac15494d677c35edcea2adacba364c8336dc4bb424c9555ccac25cb3bbb53a449d45</div>
+<div style='font-family:inherit;letter-spacing:1px'>284c647d24bdcdb5bdcabb444d7527dc5ce543ea525ddaa43bd4aab65942ad45592d859d25fccad4bab9eb232a9548dd</div>
+<div style='font-family:inherit;letter-spacing:1px'>3ee555d7535ebba54db5bac67d62ac544a4c86ab27fdabd5bcbccb474c8447bd6cb455db155eaad23de5cca46b65bc53</div>
+<div style='font-family:inherit;letter-spacing:1px'>3a2a637c49cbcec4ababec455d6667bc4eb434c9445bdad25ec5abd56c33bc542a4c648c38cdbdb4acdadd345d6436ba</div>
+<div style='font-family:inherit;letter-spacing:1px'>2ed323d9556eccd45ba3bac35a65cb43283d65ae56ecdea3bdcacc544b7658be3bc432a7246cdbe24eb69bd55b52bb15</div>
+<div style='font-family:inherit;letter-spacing:1px'>5c4d649d36eccca69bdadb562a8545bad75db574acb9d46b735443b4dde63a346bc32aa3dc4695944d433697536dc8a5</div>
+<div style='font-family:inherit;letter-spacing:1px'>4dc532c9234daae55ed4cab56a53ab52394b759c36bcccd6adabbd576c7438ce4bd522ba564bccc15dd5cbd569649c55</div>
+<div style='font-family:inherit;letter-spacing:1px'>2a4d857a35baeeb29ecceb362d7556cb4eb352ca344ebab56ba4bcb56b44aa433a2b868e27ecbba4aacbbb544b6547bc</div>
+<div style='font-family:inherit;letter-spacing:1px'>4db353bb345caad36cc5bbc35963aa225b5d856c27ebcbd39bbcab463c7645ea4dd543b9535dbbc25cd4dab45b44be22</div>
+<div style='font-family:inherit;letter-spacing:1px'>3b5b849d36dcbdd4aac9bd563c6628bd4ec336cb355cb9e26db4bcd26a65ba233a4c879a47eacbb39dbbdc354d7557bd</div>
+<div style='font-family:inherit;letter-spacing:1px'>3dc544a9235dcbe45cb4b9c46c45ba52293d769b46dbbdb3abcbcd264b9445cc5cd442ba243dbbc44bc2cab55a66aa53</div>
+<div style='font-family:inherit;letter-spacing:1px'>2b4b748c17cbaca39bbbcd654c6526db5ba436c7454babd45ec5a9d44c34ad353b6c65ad46edcdd4ccaaed556c9628cc</div>
+<div style='font-family:inherit;letter-spacing:1px'>2bc444d9345ddcc34ec4bab36c66ad242a2b567d36eccfc6aacabb474c6558bc5eb545c9325bbbd53bd39ab54a62ab44</div>
+<div style='font-family:inherit;letter-spacing:1px'>2b5c768d25bdbde59bd9db363c8627cd5d2b588b6446b72a466de2a78bad964da3cd749d6836c34bb67db4baaa8c8c45</div>
+<div style='font-family:inherit;letter-spacing:1px'>6ee454db545ebae55dd5bad46a63ab54593c858b47dcccc3accbcc365e8558edb8c7a6cbdb75c5a467b37ad97a427e95</div>
+<div style='font-family:inherit;letter-spacing:1px'>89433da75355c9c9e84e6cc88459b5c52dd235c9545bdac55db49cc26b63bc34294d646f44eebad4bcbbbd542b6538bd</div>
+<div style='font-family:inherit;letter-spacing:1px'>2ce532c9365fcad44bb4cab35b52bd45394a868f26daddb4aabbec464b8647cb6de735ca234fcbe43db4aad46943bb42</div>
+<div style='font-family:inherit;letter-spacing:1px'>2b2c959c26babec3adbadd373c8645aa4cb342d8235ecad47ca5bba45862ab12485b759c26cccda69dbbdb455b7345db</div>
+<div style='font-family:inherit;letter-spacing:1px'>4cd523da445ddba54cd49ab578659c412a5d749e17eccd969dddde354b6654dd4ab532da233ca9c56ec4bad36a35ac54</div>
+<div style='font-family:inherit;letter-spacing:1px'>493d768b25bebdc2bcaaad342b8517cc5dc442ca254ecbb36db5bac33b54ac244a2c847d46eebdc3bbabbd452b9547eb</div>
+<div style='font-family:inherit;letter-spacing:1px'>3cc345d9353ceab27ca3bab46a62bc46593b849c16ecbdd49ddacc242b7546cb4cd554d8346db9d44ed4bac56b63ab26</div>
+<div style='font-family:inherit;letter-spacing:1px'>5a4c969e26dcbec5abcabc363b7637bb5cd423cb244fcbc45cc3cbd34a64bd535a4d757d47eacdb39bdabc665c7558eb</div>
+<div style='font-family:inherit;letter-spacing:1px'>4dc443ca455b9ad22ec5cbd46b62ad444a6b757b57cecbc2bacbbd263e7627bc5dd633c9245fcae45cd39bc36c33ac35</div>
+<div style='font-family:inherit;letter-spacing:1px'>5b5b858f45cccbb69adacd472da557ac8c2d73abb27399959349beb46b84b686aa7b3ae966483cadb74d5c7c749eadc4</div>
+<div style='font-family:inherit;letter-spacing:1px'>4bd434d8245ccbb43b949bb44b35ab543a3b748b35ddebb5abcaeb244c7746cb2ed332bb333cabd35ba4bad35b63ac23</div>
+<div style='font-family:inherit;letter-spacing:1px'>593b868b36eecda5bcc9dd155c8656ed5db244a9645ebbe55ac4cbe36b55aa44286c858b25ebddd2abcbcc372c7555cc</div>
+<div style='font-family:inherit;letter-spacing:1px'>4eb524d9344ecbb35ec5abc34c339d25194c778b25cccbb5acbaeb364c7535de5ec342ba542bbac25ce4bbb459549b54</div>
+<div style='font-family:inherit;letter-spacing:1px'>3b2c738d35ebbbc4acaadb343d9636dc5db525da563ccbc25dd4bab44b449d553b5d647c47dabea4bdbbcc453b8536bb</div>
+<div style='font-family:inherit;letter-spacing:1px'>5db435db423bbac56de39bc35954cc42494c847b56decbd4adaacb365c7548ec999464b3e83d2ecc5dbcc6a44b44eb14</div>
+<div style='font-family:inherit;letter-spacing:1px'>6a34ff4ecbcdacb48d5ae9bc6e28a1ca5dd433d9335cb9d56bb499b13a33ad53596c556f55eddba5abdbcb476c6657bd</div>
+<div style='font-family:inherit;letter-spacing:1px'>3bd224c9454ebbb56cb3bac34b53bb144a3a96ad26ecccc49dabec264a7646dd4cd345ca355eaad44bb6bac559638c53</div>
+<div style='font-family:inherit;letter-spacing:1px'>4b4b748c56caabc6bcbbde354e8627dcabb4b5c85a4b65434863857db365c74b3a8c8825b5db69ad999dcda5a69cb85c</div>
+<div style='font-family:inherit;letter-spacing:1px'>5dc432ba554cbcc55cd5aad23954ab533a6d867d55aedcc4adbcbb663a8539dc5bb354bb356ebcd25cb5cbc54853ac33</div>
+<div style='font-family:inherit;letter-spacing:1px'>4b3b628a17ecddc29dddda452c6626dc6db542e7345dabe33bc5aaa46942ab25593b668e36eddeb4aabaca544d8547ca</div>
+<div style='font-family:inherit;letter-spacing:1px'>3cd424da234fbab36dc2adb66863bc42293b558d46bddab3bdccbb284c7648cd2ec464a9463bbcb34ee7dac35d73ab35</div>
+<div style='font-family:inherit;letter-spacing:1px'>394a859b56cbbdc59bcadd454c7547de2db635b9454dcbd34ac39cc36a52bd532b5d959b54dccda69bbabc333e8527ba</div>
+<div style='font-family:inherit;letter-spacing:1px'>3dd226da365dacc55ab3bbc33a63ad24395d759b25ccccc49dabbb553b7618de2ec433ca255ebcb35eb3bbb35a73ad23</div>
+<div style='font-family:inherit;letter-spacing:1px'>494a967d57bebeb5bccbdc286b7657db2ce442c9254ddbb44ec6aac34a72ac33494c86ae56ebdcc39acbdd262b9628db</div>
+<div style='font-family:inherit;letter-spacing:1px'>6dd632d9537fdab33cc3c9a54c44ad564a3b759f17ccdea5abc9cb354c8536be4ec452c8356bbae25dc4caa26d35ae45</div>
+<div style='font-family:inherit;letter-spacing:1px'>2a6b749e16ecdbc5abdbdd253b8526cd6cc525ca445ebbd33dc5cbc66735ba425a5a659e29bcccc4acbbcb454b6756dd</div>
+<div style='font-family:inherit;letter-spacing:1px'>3dd336da245bc9b53dc4bad65c72ab453b49649e15ddccc68dbaee253c6536ad2be462b9335cabe44ec5bac55a55ba43</div>
+<div style='font-family:inherit;letter-spacing:1px'>492c559b36ccbdc2adacac153d8536cd5dd533b7343dabb25bd4cbc55b36ac454a6c859b45edbbc2adbbbc463e7656ec</div>
+<div style='font-family:inherit;letter-spacing:1px'>5dc652c9535cbbc43ec59ca44845ad33394d648b35becbc2bcbcac554b7328bd6da234cb336ec9e46da3adb24965ab22</div>
+<div style='font-family:inherit;letter-spacing:1px'>5c4c757b17dbdbe58cdced363c6536bd6cc434ba536bcaa23de4abc46b63ab234a5d858e27edbec29bdadb653d7645dd</div>
+<div style='font-family:inherit;letter-spacing:1px'>4ab333c9246bdbe44cc6cab65a52ab155a5d558b27fddeb3abecec243a6536ec3bd414db245ecdd25bc6bbd33945ae33</div>
+<div style='font-family:inherit;letter-spacing:1px'>595c748b58cdded3acaaee563b7738cd3cb624b8255dcbe53cb3aba24a34bd245a6c959c25ceaed2adbdec653c6457ca</div>
+<div style='font-family:inherit;letter-spacing:1px'>3bd453b7224cbbd63cc599d55a55ca524a2b549d37ccdea69cdbbc346b8546cc5bd643aa545caca24ed4abe34a539c35</div>
+<div style='font-family:inherit;letter-spacing:1px'>3b3e948d15bdcdb28cdbcb453b8535cc5ee433ba344eaab25dc3aba24c62ab23683c958f37fecbb3abbbbd463b7756dd</div>
+<div style='font-family:inherit;letter-spacing:1px'>5db644da466fbbd54cc4aba24b53ad45383e836d45bbceb4abbbbc564b7556cd7e7b2a3266a22c9dcc74a26b75d76dab</div>
+<div style='font-family:inherit;letter-spacing:1px'>c2679853cd62c6ba747536c36669a334499a33c7dcdc4882537a1559cc9a87e3d955ca4a935437b82ed43959d42535c6</div>
+<div style='font-family:inherit;letter-spacing:1px'>c66a34c6dc5b4d4748278825db758177a8cd93335a4434b74775922b97d6de673539cd7a8a67a39563359c7cd86a43c7</div>
+<div style='font-family:inherit;letter-spacing:1px'>ddcaa48bee37da67764297bc55a257dec6649c83d495d9d5c9bb396c5dc338d2d6a2ab3433444b42534ab5c5d4bd9b3b</div>
+<div style='font-family:inherit;letter-spacing:1px'>45ccdc8a91d7473eacc97d882657c45c32e4b4426ad2697ccec84aba79d7d584594d3cc3c4445383934d44c7d6ddc55e</div>
+<div style='font-family:inherit;letter-spacing:1px'>ba5cc35c6a573b74333dd43d4c328cbcb594bc6bbcb4bd3ab6c336549445d3bec5456cd48894955dd458aced4d257474</div>
+<div style='font-family:inherit;letter-spacing:1px'>866229459dcc654e83fbb72457ab8ba2b83b4ad43c3a3337b5a3458cddb9e6234ec534ca435cbab22eb5bac45b53ad51</div>
+<div style='font-family:inherit;letter-spacing:1px'>4a59848d57eebbd6abbabc263d8555cca3ab62e85a4a8c94666255c44acaa37768d3b6ada454659bd6bd7452ba6425cb</div>
+<div style='font-family:inherit;letter-spacing:1px'>b537cc67483d8dd589dea46c3cde34c5dcccec5ba77d937aecd33362a643cb3c7539a82cb4e627bdba6d373c6e8754c7</div>
+<div style='font-family:inherit;letter-spacing:1px'>45cab67c9d25335b7b45ac555b6bde7552ba4bcd8bad49abd8db582bd8ad33ca74a27529b7ec45b34ae3c2b5d7ea4742</div>
+<div style='font-family:inherit;letter-spacing:1px'>8d4e56635ce4bb5ddc7b5dbbb3ada5dccbb2a45558c43c37b33533aedacc56beeae979cca3c5233add54ed4a6466b8bd</div>
+<div style='font-family:inherit;letter-spacing:1px'>8bb53bd6e3758c8c339d6de5838ae4b53cc425ba346fbbe24d93cbe44942ac433a5b758d36ccdba39adbdc375d6626ca</div>
+<div style='font-family:inherit;letter-spacing:1px'>d489ed235cc44445939ca9bc63698bc84358ab48acdc273e4ca35c6e3457ad69c3acdcadd943c5da634dbc4ddddd9969</div>
+<div style='font-family:inherit;letter-spacing:1px'>d38a7cabbb3a64ad3bab32dde5d963444e726e3a837c72479c3c522de648a29db7bae254a554ce37452a69dab3ce3b38</div>
+<div style='font-family:inherit;letter-spacing:1px'>4db542ca256bbae24bd3daa33952bb43584c626d56bebdc4bcaacd344c9537cc5559d58eac8b5557775aa64d8548556a</div>
+<div style='font-family:inherit;letter-spacing:1px'>4bec6dadaccecab94b72b47aaa67db54b7bc498c5d748dabd66a9b7c6acab7a6788ad3add58a56e7b68a9466ca334349</div>
+<div style='font-family:inherit;letter-spacing:1px'>77c79975ae46a2c938a4a7965a192d945b3dba49cb9db8aa3bb694bc73d789c75d498db764d8d97c76d3de4c56a55d45</div>
+<div style='font-family:inherit;letter-spacing:1px'>4b36cb3ac556d545d6abbaa5a98487ba3ae622da234beac35cd4cab44b33bd24494c847b44bebea3acc9cd242c7528db</div>
+<div style='font-family:inherit;letter-spacing:1px'>4db533db235babb24bd39aa34a639d434a4c757d56deccc4acabdd362c9636bd5db544d9225dbbd34bc3bba35933ab24</div>
+<div style='font-family:inherit;letter-spacing:1px'>3a4b848c35beaaa3adbbdc465b7546dd5ed426aa643caba34dd3abc34b54bc324b5b849c55dbbdb49dcacc265b7537bd</div>
+<div style='font-family:inherit;letter-spacing:1px'>4ed552ea544bbce56ab5cac56b44ab46293b866a44ddcbb3bbbabb463d7558cc6db443d8256eb9a53da6acd34b42ab44</div>
+<div style='font-family:inherit;letter-spacing:1px'>4a3d868d36ddbdc3abaaca434c7644ba2eb446ea446bbcd23ed5abd35a649c235b3d658b38cbbdc59dbacd555c7627bd</div>
+<div style='font-family:inherit;letter-spacing:1px'>4dc235da342bb9b56bd4bbd46a62ac434a5c657d37dbbcd2aecadd254d7527cd2ee362ea546edbc65ac4bbb33a64ac24</div>
+<div style='font-family:inherit;letter-spacing:1px'>493d956d45bbbec2abcbbc462d7538db3eb355b8245fbda15da49dc35c74ac35193c668d27added59adbcb566a8456be</div>
+<div style='font-family:inherit;letter-spacing:1px'>2ee556c9354dbcd33da5aac53972bb235a3b55bd26eddeb49dbadc245b8547cc4bc423c9452bc9b54dd3bbb34b75bc45</div>
+<div style='font-family:inherit;letter-spacing:1px'>395b958d36ccbde4bcaadd664a7548bd4bc542ca354daad44bc6bac36b53bc54493b768a38dbeeb4bbbacd245c9537ad</div>
+<div style='font-family:inherit;letter-spacing:1px'>3ab344d9254ecbd66dc5aac35b62ac45383d557c55ddcfa4adcdba653d6458ed5cd442c9345babc56ba2aab33a549c45</div>
+<div style='font-family:inherit;letter-spacing:1px'>5a4d756d54eedba2bdcceb474c8648db4cc522b9134ecbc56dd5cba36a63aa33394b878c38bdbeb39dcbed465b6427eb</div>
+<div style='font-family:inherit;letter-spacing:1px'>3cd434c8345bacc24dc3bcb55a65ad423b5c759b47eeddd4ababdc564d7639bc3bd232d7346eabb35db5ccd54b469d16</div>
+<div style='font-family:inherit;letter-spacing:1px'>4a4b668d28bdbdb3bcabdd455d7526dc4dd513da523dbac34cb4bcc63844ab11584c747c46dddbc3bdaabc262c6626dc</div>
+<div style='font-family:inherit;letter-spacing:1px'>2dc513da535bdce43bd4b9a56934bd43195c547d36cdbec4cdabdc443b7457de4dd544ba456edac26ae4abb34852ad14</div>
+<div style='font-family:inherit;letter-spacing:1px'>5a5d83ab45ccbcc4adcbdb352b9448bd3db444a8335fabd23cc4bcb34b62bd353b4c648d26ecbcc69daadd256b6524cc</div>
+<div style='font-family:inherit;letter-spacing:1px'>2de456db444ccce35ab5bbc34955bc533b5c857a37cabbc48aaacb552d7647cb5bc454aa324bbbb33bc5a9b23b56ab55</div>
+<div style='font-family:inherit;letter-spacing:1px'>293d767a55ddced2bbbcab266a7537ec5dc523da344edcb54cd4acb44934ad344a4c947f56cbbcb4bdbaed365b7656ca</div>
+<div style='font-family:inherit;letter-spacing:1px'>5ce325b8553cbbb56ac5abd35c559c552a7d655e36bccda3ccccde563c8536cc5dd543b8245bbbb45bb5bac55a32ad23</div>
+<div style='font-family:inherit;letter-spacing:1px'>4a4b748e24ddccd29bdadd563c8438bb2da425c9345bbab43bc3abb44a54cc323a5c768d46ebbec3bdabec255a7546bb</div>
+<div style='font-family:inherit;letter-spacing:1px'>3bd243da526ed9b35de6cad56a53cd324a4b859c58ccbbc4acbabc355e6627ee4ca453d9256babe24ec3bbb45b62ab35</div>
+<div style='font-family:inherit;letter-spacing:1px'>4a3b847b37eddcc6acabeb475d7657ba6da623cb354cbbb54bc3aaa22b53ca225a3ca68d56ffdfc39caacb553b7638dc</div>
+<div style='font-family:inherit;letter-spacing:1px'>3de534ca535fbcd54db5cbe26a53ac254b2b768e15edbbb39ccadc553b5557bd3ed525c9444ecbd23cb4cad44955cc22</div>
+<div style='font-family:inherit;letter-spacing:1px'>5a59648e56debdc4bcbace564b8468cb5db444d8325dcae44ae4acd46a35ca334a4c747e46dbccb3acdbda562c6656ca</div>
+<div style='font-family:inherit;letter-spacing:1px'>2ea353e8343cb9b34ed69cb55a63ad245949549e38edccd6accabd255d6547cd4eb525a9335bbba33bd39bb44c45ac23</div>
+<div style='font-family:inherit;letter-spacing:1px'>3a5b86ab46debcd2accdcc454c8527cd2cc343d9434ddbb46ab3cab54b72bb45394b869b37eebcb49dbadc543b7528cd</div>
+<div style='font-family:inherit;letter-spacing:1px'>5cc445c8243bcdd34be5b9c55b44ab55395d548c46dcadd4bdbaed353c9626ec2cc454d9534eccc33cc5bbc57863cc23</div>
+<div style='font-family:inherit;letter-spacing:1px'>594c549c37dbbea2addbcd362b6554ae2dd442da645cbdd46bc5caa46954bd334a4c667d36bcdda59ddcbb654b6648de</div>
+<div style='font-family:inherit;letter-spacing:1px'>1ce533c8553bcac46ec4abd36b639a334c3d856e46ebcda5bccbcc353c8656ab5ed522db554edac24ed5abd45a459e54</div>
+<div style='font-family:inherit;letter-spacing:1px'>4a3d736b57cdbeb5cbcaeb442c7556da5ed434ca255dbbb24ec5cbc43c537c15283c667a35bebec3bccbcb373d7527ee</div>
+<div style='font-family:inherit;letter-spacing:1px'>2ba352c9244cabd43cd4cbc37a42cd42395b758e28bcbec5bbbadb546b8526dc3cb324b9234fbce55ba5aad45a53dc41</div>
+<div style='font-family:inherit;letter-spacing:1px'>3c4c748b56ddbdc5addbcc552c8536de2cd331b9235ccab33cc4bdc46c64ac43385b857b56ceccb29adccd454e6448cb</div>
+<div style='font-family:inherit;letter-spacing:1px'>2ee335d8555cdbc54bb6bac469539c442a5c76ad46eabdb3bbdade244c7537cc5da642bb545caad54de3dab26a73aa43</div>
+<div style='font-family:inherit;letter-spacing:1px'>5a4d969c37edbda29bcbdd555c6547dd5bd524d9264cbad14ec5bab23c569b364a4c659b27ececb49bcbde464a6736ce</div>
+<div style='font-family:inherit;letter-spacing:1px'>2be342d9335bbbe53db5b9c56b43bd23595d76ae45fbada2abbaad552b8537be3de443d9454bc9c55cb4aab44a63bc55</div>
+<div style='font-family:inherit;letter-spacing:1px'>4b5c757b27ddcbb3aedcbc363d6647cd3dd433e9435edcb26cb5aab34b75ac24393d757a55cccea5bda9bd465c8328cb</div>
+<div style='font-family:inherit;letter-spacing:1px'>2bb554b8546eccd46db4bac53a54bd352b3c758d27cdcdd39dbcec645c6528db3ce634a9353cbbe23bc6bab34853bb33</div>
+<div style='font-family:inherit;letter-spacing:1px'>4a5b659b55dbbbb49c9aec252a8636bb3cc443c8453cbbb45eb49bd35b64ab45493b869e55dcdbc5abb9ed354b9656bc</div>
+<div style='font-family:inherit;letter-spacing:1px'>5dd615ca434fcbb43cc39bb25a42ab532a4c869d47eecba4abcbdb544b7627de6db532ab334bbbb24be5abb44943ac12</div>
+<div style='font-family:inherit;letter-spacing:1px'>5a5c746c36cecca2accbed263b7525cb5db553cb456bcbc34cd4a9a45a53bd44595c749b57debdb4abcabc233b9537dd</div>
+<div style='font-family:inherit;letter-spacing:1px'>2ee435c9556cdbc54da39cc44b52aa255b3a857e55cebaa5addcbb352c7558bb3be334c9345ccaa55e93acc45b55ad32</div>
+<div style='font-family:inherit;letter-spacing:1px'>596d768d25fbdba49bdadb275c6547db2dc343c9334bbbe36bb3bcd35944cb24394b968d36bccbd4aca8bc345c9657cd</div>
+<div style='font-family:inherit;letter-spacing:1px'>3bd554b8433bcdb25dd4cac35a54ad52496d748e45dbcbb59cbadc463b8626db4bc425ba353da9a53ed4bbd45c53ba54</div>
+<div style='font-family:inherit;letter-spacing:1px'>4a3c668e56ccccc4aabacc342b6736be3cc625ca554dcae55ec5aaa35c53bc243a4c758c27fdddc6abbbde256b5647dc</div>
+<div style='font-family:inherit;letter-spacing:1px'>5ea453b9334bacc43cb39ba24b549c342b4c867c44cdacd59bcaba563d8537dc4cc322c8545faaa45cd5add56d54ac54</div>
+<div style='font-family:inherit;letter-spacing:1px'>2a5d768a36edeca6abadca462b6535ad5ed635c8233dbcb55bf5abc26b329d253a5d768d43cccdc49dbabc465c7537de</div>
+<div style='font-family:inherit;letter-spacing:1px'>3ed332d9535ccad23db6acc44b55cb445c4c858b58edccc3cac9dd252a8626ba3cb445c8454dcbc24cd5aca45b55ab23</div>
+<div style='font-family:inherit;letter-spacing:1px'>395c547e27eccda59bbcbd443c6644eb3bc622b9323dbca43bb3acc65b459c533a2a658c46eeecc49dccdd254d8547be</div>
+<div style='font-family:inherit;letter-spacing:1px'>3db634c9244eccd25ec3bbc45a53ba32293b95ab47becbd39bcbcd575b7647cc4cd545ba635bbca23ac5bbb55852bd42</div>
+<div style='font-family:inherit;letter-spacing:1px'>5b4b859c36dbdde49dcada353e8638ad4ec443ca423dbbb56cc3aab34a649b313b2b755d26edbbc6adabdb575c6537cc</div>
+<div style='font-family:inherit;letter-spacing:1px'>3bd434c8125edbb44b93abc35b738b533a3c969d26ebbee58ccade664d8437bb3ce536cb333c9cc32cd3dae56a53dd54</div>
+<div style='font-family:inherit;letter-spacing:1px'>5b5b759b26cbbcb28ebabb466c6558cc2cd644da535cdae43db4b8b55954cd22494a748d36bebec5bbd8be352e8547ce</div>
+<div style='font-family:inherit;letter-spacing:1px'>2ce344ca355bcad56ea3bba25855ac22493b758d46ddcdb3bbacdb243a6559ab2bb334d9236edae46ac39ba33843cc33</div>
+<div style='font-family:inherit;letter-spacing:1px'>3b5b949f47cbcdd59cbbaa554c7639da4cb551b9264cbae42dc5bab25a64bc43293b837f44eaceb39baaec644d7466ca</div>
+<div style='font-family:inherit;letter-spacing:1px'>4dd532aa342bcab25cd39cb33a64bb553b5c856e27eebad28aaaad342c7746da5de632da335ddbb15cd5abb26b43ac44</div>
+<div style='font-family:inherit;letter-spacing:1px'>2b3ca67f58fbdca2bbaaec353b8646ba2cd424d8543ecac23dc3cba36a53be554859759e47eebeb3ccbbbc343d7557bb</div>
+<div style='font-family:inherit;letter-spacing:1px'>3ba534ca546ccbe42dc3cab35a54bc432a5b958b55debbd4aaabce364b8537bc4ee424ba645ebae65db3bbc34964ab33</div>
+<div style='font-family:inherit;letter-spacing:1px'>596d768e17ebddb4accbcd365a5637dd1ed544e9445fdbf64cc4bbb44954cd532a6d736c26acadb6acabbc564b5537ba</div>
+<div style='font-family:inherit;letter-spacing:1px'>6dc334eb256dd9e35bc3cbc559529c44294c737c27cacdc5acbacc265d7537bb3bb343e9335cabc34da4bbd54a73ab54</div>
+<div style='font-family:inherit;letter-spacing:1px'>3b3e657a47cbdcb2acdbcd574d7626bd2da445da345eacb36ab59ac44a559b223a2a86ad46cbcea69caadc363c9655bc</div>
+<div style='font-family:inherit;letter-spacing:1px'>5bd554d9233bcbd45ad4a9a25a55cc244b5c837c35edcbb49acaad563b7548ea3dc645d8445cbcb45bc5b9a569459b35</div>
+<div style='font-family:inherit;letter-spacing:1px'>3a3a578c18bdbed5babadc435b8437dc4bc332bb635ecca24cb5cbd45a54bd33394b968b56ebdcb3acbbba263c8656dd</div>
+<div style='font-family:inherit;letter-spacing:1px'>5cb423b7233dcac56eb49bb24b54ab343a5d658d25edcbb58ebbec465c6545ec4de553bb234bdac54bd4a9c66953cb51</div>
+<div style='font-family:inherit;letter-spacing:1px'>5a4e647c26ebccb3abebcb363b7657eb4ea334eb345bcab43ec4bac57d63ad44195c868c45dcbea4aceaeb273d8555ce</div>
+<div style='font-family:inherit;letter-spacing:1px'>5bd454ca456bbcc43cb5c8b44a73aa232c3b848d24ecbda6acaaeb363b8646cb5dd544ea455bcbb24ce4cbb24c46ab25</div>
+<div style='font-family:inherit;letter-spacing:1px'>392c857d27cccec3aba9bc452a7647ac5bd435d9444dcce54ba5aac55a54bd542b5d757b25ecccd6bba9cc573c7647bb</div>
+<div style='font-family:inherit;letter-spacing:1px'>1ad224da245bdbc26bc2dbb45a42bb12393b647e28dcbfb3bccbbc243b6637bb3bc354b7633cdbc43cb4cab54974bb43</div>
+<div style='font-family:inherit;letter-spacing:1px'>3a5c759b46ecafd2bddccb353d7537db2ee653bb634ccbc52cc5bab56862bb632a2a767e37bcaca3bcbbeb342b8556bd</div>
+<div style='font-family:inherit;letter-spacing:1px'>4ce523ca245bbbe53cc3bac47a43ab135a5a968e44bcbdb5abdaec262c9667cc3ee455e6335cbce36ca5b9c54d45ba43</div>
+<div style='font-family:inherit;letter-spacing:1px'>2b2c548d56edddc6cbbacc665d9558cc4ee441d9223edab56cc48cb35a55bd54285d766d55bcdbb3abdacb472d7657de</div>
+<div style='font-family:inherit;letter-spacing:1px'>3ee355da664ccad66db4bad34b55bb543a3c848c26ecdbb4bdccda252b6657dd3ce332ba253bcac55bc3caa24d64cc54</div>
+<div style='font-family:inherit;letter-spacing:1px'>5b5c735d37ecbeb3bccbae555a6548cb3cb353d9335debd54ec5bbb56b56bd342a39747d36cbacd58bdabd552d6447cc</div>
+<div style='font-family:inherit;letter-spacing:1px'>6da524cb354eb9c55dc3acc44d35be155a3b877b25dcbdd3abbacb664e6539bb3dd535ba246dcbd23da5aac24942ab43</div>
+<div style='font-family:inherit;letter-spacing:1px'>394c658e35bebeb3abcbab353c7645cc3bd454bb354daca24bd3dbb25972ba21492b938d36decea2accbdc553c6836de</div>
+<div style='font-family:inherit;letter-spacing:1px'>5cd555e7226ecbe23dc5bbc56833dd53495c558c47cddad3abaabb365e7646dc3ed522ca545bdcd46cd49ac36943ac21</div>
+<div style='font-family:inherit;letter-spacing:1px'>5a5c857e58edccb5adbcee454d9457cd2ad435d8244ccac44bb3bbc55b449d452a4a769e27cbccd4aab9ce545e8538be</div>
+<div style='font-family:inherit;letter-spacing:1px'>2dd443c9556ecab24dc6ccd55973bb533a4a769d48bcbba49bbaeb433e7626dc4be553d9454baac65ec49ac26a63bc53</div>
+<div style='font-family:inherit;letter-spacing:1px'>3b3c969c45bdcba49acada554c8757ae5ce451b8224ecae33ec4bab34d55bc45292b547c56ddccd3caaacd574d8439be</div>
+<div style='font-family:inherit;letter-spacing:1px'>3be543c6545ecbc26dd3bac45b52ab553b6e74ae46edbca3ababcd262b9625ab3db542bb345bcbd43ea5c9d46a52aa32</div>
+<div style='font-family:inherit;letter-spacing:1px'>392c756c25dcbdb39cbabd244e8554dc2cb434da546bdcd24dc5cac55943ad252a3d648c26dcbdd49cbacc354b7555dd</div>
+<div style='font-family:inherit;letter-spacing:1px'>5ed544da555dabe43dc59bc249548b233a4d848d46acbec4aac9bd353c8646cd4cb442c8366cb9d33cd6bbc53954ca23</div>
+<div style='font-family:inherit;letter-spacing:1px'>5b4c85ad57faaba38dabbb545c7647ba3dd655c8626bcbc56bc5a9b56b45cb312a5b658d26edeca69adbcb463b6547bd</div>
+<div style='font-family:inherit;letter-spacing:1px'>3cb552db334ecbe45bd4cbc33764bb324a4b947d47cbceb38ab9dc262b6736c93db434bb543babb45db6abc47c54bd32</div>
+<div style='font-family:inherit;letter-spacing:1px'>2b3b877c35ecbdb49ca9bc533e7457cc4ee535ba434bbcb34bc5abb26943bd444a4d779c26ccbec2becbeb435a8547cc</div>
+<div style='font-family:inherit;letter-spacing:1px'>4fb445d9445fdbd36cd5bba25a53ac232a6d757d28bcabb59cccde665a6435ee4ae534e9346ebbb54dc4bbb35b638b54</div>
+<div style='font-family:inherit;letter-spacing:1px'>584b847d26beddb59bbcbd562c5637cc2eb552d8365dcad56dc6bbc25c52bb443a3c858b56ddccb6abbbdd244b8436bb</div>
+<div style='font-family:inherit;letter-spacing:1px'>5ed526aa346bcbd43bd3bbc55a44bb223b5c658c25cccec38ddbec243e7427db3bd323b8355cbab25db4cbb54d449d26</div>
+<div style='font-family:inherit;letter-spacing:1px'>5a4b769f55eacdc2cbbadc263c9647bc3ba532d9246ddcc55bd3abb55a44ad23484c847d55becdb4adbcee462c8546cc</div>
+<div style='font-family:inherit;letter-spacing:1px'>2dd432da535ccae45ec4b9b36a64cd33595c668e46dccdb5bcb9ac364c8557be2ba343ca425ddbc56cb4aad24a52bb42</div>
+<div style='font-family:inherit;letter-spacing:1px'>4a3e645c36ceadc5addaab454d7635de2ed532c9243ddad25cc3ada53a44cc235a4c748d57cbcbb2acbadd354c7648cc</div>
+<div style='font-family:inherit;letter-spacing:1px'>2bb545b6555dcbd34bc5aba34a55bb345b5a658d57cdadd5bdbdde543c8447ac</div>
+</div>
+
+</body>
+</html>
